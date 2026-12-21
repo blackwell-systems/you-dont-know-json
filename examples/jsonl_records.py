@@ -28,6 +28,7 @@ def bounded_int(token):
     return int(token)
 
 
+# tag::decode[]
 def decode_payload(payload):
     if b"\r" in payload:
         raise ValueError("interior CR outside profile")
@@ -38,8 +39,10 @@ def decode_payload(payload):
         parse_int=bounded_int,
         parse_float=finite_float,
     )
+# end::decode[]
 
 
+# tag::record[]
 @dataclass(frozen=True)
 class Record:
     number: int
@@ -48,6 +51,7 @@ class Record:
     terminated: bool
     value: object = None
     issue: str | None = None
+# end::record[]
 
 
 # tag::frame[]

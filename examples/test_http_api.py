@@ -7,13 +7,15 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from http.client import HTTPConnection
 
+import bio_server
 import jwt
 from cryptography.hazmat.primitives.asymmetric import rsa
 
 from api_negotiation import choose_media, choose_coding, HeaderError, MSGPACK
-from api_pages import keyset, offset_page, sort_key
+from api_pages import (CursorError, issue_cursor, keyset, offset_page,
+                       read_cursor, sort_key)
 from api_server import API, loopback
-from api_state import Accounts, TokenBuckets
+from api_state import Accounts, ApiFault, TokenBuckets
 from security_tokens import TYPE, Verifier, claims_for, mint
 from wire_formats import unpack
 
@@ -67,6 +69,11 @@ class PagingAndQuota(unittest.TestCase):
         self.assertEqual([r["id"] for r in offset_page(rows, 2, 2)], ["user-d"])
         follow, _ = keyset(rows, "", 2, sort_key(first[-1]))
         self.assertEqual([r["id"] for r in follow], ["user-c", "user-d"])
+
+    def test_cursor_for_another_query(self):
+        token = issue_cursor(b"k" * 32, "a", 2, (10, "user-a"))
+        with self.assertRaisesRegex(CursorError, "does not match query"):
+            read_cursor(b"k" * 32, token, "b", 2)
 
     def test_live_keyset_not_snapshot(self):
         rows = Accounts().records()
@@ -213,6 +220,11 @@ class LoopbackHTTP(unittest.TestCase):
         self.assertIn("application/merge-patch+json",h["Accept-Patch"])
         self.assertNotIn("Content-Length",h)
         self.assert_problem(self.req("DELETE", PUBLIC),405,"method")
+
+    def test_target_that_is_not_a_uri(self):
+        with self.assertRaises(ApiFault) as caught:
+            self.api.dispatch("GET", "http://[/v1/users", {}, b"")
+        self.assertEqual((caught.exception.status, caught.exception.code), (400, "target"))
 
     def test_resource_missing(self):
         self.assert_problem(self.req("GET","/v1/users/user-z"),404,"not-found")
@@ -411,6 +423,103 @@ if (c.status !== 304 || (await c.text()) !== '') process.exit(2);
                                  f"http://127.0.0.1:{self.port}{PUBLIC}"],
                                 capture_output=True, timeout=5)
         self.assertEqual(result.returncode,0,result.stderr.decode())
+
+
+    def browser(self, origin, method="OPTIONS", **more):
+        self.api.web_origin = "https://app.example.test"
+        return self.req(method, BIO, None, {"Origin": origin, **more})
+
+    def test_preflight_for_the_allowed_origin(self):
+        ask = {"Access-Control-Request-Method": "PUT"}
+        status, fields, _ = self.browser("https://app.example.test", **ask)
+        self.assertEqual(status, 204)
+        self.assertEqual(fields["Access-Control-Allow-Origin"],
+                         "https://app.example.test")
+        self.assertIn("If-Match", fields["Access-Control-Allow-Headers"])
+        self.assertIn("PUT", fields["Access-Control-Allow-Methods"])
+
+    def test_other_origin_gets_no_permission(self):
+        for origin in ("https://evil.example.test", "null"):
+            fields = self.browser(origin, **{"Access-Control-Request-Method": "PUT"})[1]
+            self.assertEqual(fields["Vary"], "Origin")
+            self.assertFalse([n for n in fields if n.startswith("Access-Control")])
+
+    def test_a_failure_is_shared_too(self):
+        answer = self.browser("https://app.example.test", "GET")
+        self.assert_problem(answer, 401, "unauthenticated")
+        self.assertIn("ETag", answer[1]["Access-Control-Expose-Headers"])
+
+    def test_no_sharing_by_default(self):
+        fields = self.req("GET", PUBLIC, headers={"Origin": "https://app.example.test"})[1]
+        self.assertNotIn("Access-Control-Allow-Origin", fields)
+
+    def test_small_server(self):
+        server, token = bio_server.serve(0)
+        server.RequestHandlerClass.log_message = lambda *_: None
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        self.port = server.server_address[1]
+        self.token = token
+        tag = self.tag()
+        self.assert_problem(self.write(), 428, "precondition-required")
+        self.assertEqual(self.write(tag=tag)[0], 204)
+        self.assert_problem(self.write(tag=tag), 412, "stale")
+        self.assert_problem(self.req("PUT", BIO, None, {**self.auth(), "Content-Length": "2049"}), 413, "size")
+        self.assert_problem(self.req("GET", BIO), 401, "unauthenticated")
+        self.assert_problem(self.req("GET", PUBLIC), 404, "not-found")
+        self.assert_problem(self.req("GET", BIO, headers={**self.auth(), "Accept": ";;"}), 400, "request")
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js required")
+    def test_javascript_pages(self):
+        script = """
+import assert from "node:assert/strict";
+import {allProfiles} from "./page_client.mjs";
+const url = process.argv[1] + "/v1/users?limit=1", seen = [];
+for await (const {id} of allProfiles(url)) seen.push(id);
+assert.deepEqual(seen, ["user-a", "user-b", "user-c", "user-d"]);
+await assert.rejects(async () => {
+  for await (const _ of allProfiles(url, 2));
+}, /too many/);
+globalThis.fetch = async () => Response.json({items: [], next: "https://evil.example.test/"});
+await assert.rejects(allProfiles(url).next(), /another server/);
+"""
+        result = subprocess.run(["node", "--input-type=module", "-e", script, f"http://127.0.0.1:{self.port}"],
+                                capture_output=True, timeout=10)
+        self.assertEqual(result.returncode, 0, result.stderr.decode())
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js required")
+    def test_javascript_editor(self):
+        self.api.limiter = TokenBuckets(4, 0.5)
+        script = """
+import assert from "node:assert/strict";
+import {readBio, saveBio} from "./bio_client.mjs";
+const [url, token] = process.argv.slice(1);
+const waits = [];
+const wait = async ms => { waits.push(ms); };
+const mine = await readBio(url, token);
+const theirs = await readBio(url, token);
+assert.deepEqual(await saveBio(url, token, "Engineer", theirs.tag),
+                 {saved: true});
+assert.deepEqual(await saveBio(url, token, "Writer", mine.tag),
+                 {saved: false, reason: "changed"});
+const now = await readBio(url, token);
+assert.equal(now.bio, "Engineer");
+assert.deepEqual(await saveBio(url, token, "x".repeat(161), now.tag),
+  {saved: false, reason: "invalid",
+   errors: [{target: "/bio", code: "invalid-biography"}]});
+assert.deepEqual(await saveBio(url, token, "Writer", now.tag), {saved: true});
+const last = await readBio(url, token);
+await assert.rejects(saveBio(url, token, "Poet", last.tag, wait), /429/);
+assert.deepEqual(waits, [2000, 2000]);
+assert.equal((await readBio(url, token)).bio, "Writer");
+assert.deepEqual(await saveBio(url, "expired", "Poet", last.tag),
+                 {saved: false, reason: "sign-in"});
+"""
+        result = subprocess.run(["node", "--input-type=module", "-e", script,
+                                 f"http://127.0.0.1:{self.port}{BIO}", self.token],
+                                capture_output=True, timeout=10)
+        self.assertEqual(result.returncode, 0, result.stderr.decode())
 
 
 class ContractDescription(unittest.TestCase):

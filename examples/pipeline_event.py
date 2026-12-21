@@ -6,8 +6,9 @@ from pathlib import Path
 from jsonschema import Draft202012Validator
 
 
+# tag::setup[]
 class Rejected(ValueError):
-    """A permanent rejection of this selected input, not of the pipeline."""
+    """This input can never be used. The pipeline is not at fault."""
 
 
 SCHEMAS = {}
@@ -16,6 +17,7 @@ for v in (1, 2):
         f"pipeline-event-v{v}.schema.json").read_text())
     Draft202012Validator.check_schema(schema)
     SCHEMAS[v] = Draft202012Validator(schema)
+# end::setup[]
 
 
 # tag::normalize[]
@@ -39,12 +41,15 @@ def normalize(value):
 # end::normalize[]
 
 
+# tag::effect-bytes[]
 def effect_bytes(event):
-    # Only the closed, normalized string/integer profile enters this function.
-    return json.dumps(event, sort_keys=True, separators=(",", ":"),
-                      ensure_ascii=True, allow_nan=False).encode("ascii")
+    text = json.dumps(event, sort_keys=True, separators=(",", ":"),
+                      ensure_ascii=True, allow_nan=False)
+    return text.encode("ascii")
+# end::effect-bytes[]
 
 
+# tag::event[]
 def event(event_id, seconds=0, views=1, profile="user-a", v=1):
     value = {"source": "socialdev", "event_id": event_id,
              "profile_id": profile, "occurred_at": seconds, "v": v}
@@ -53,3 +58,4 @@ def event(event_id, seconds=0, views=1, profile="user-a", v=1):
     else:
         value["metric"] = {"name": "profile_view", "delta": views}
     return value
+# end::event[]

@@ -14,7 +14,25 @@ from security_refresh import RefreshFamily, RejectedRefresh
 from security_representation import aad_roundtrip, sorted_python
 from webhook_signature import receive, sign
 from security_tokens import (AUDIENCE, ISSUER, TYPE, InvalidToken,
-                             Verifier, claims_for, mint, secured_dispatcher)
+                             Verifier, claims_for, load_keys, mint, secured_dispatcher)
+from jwt.algorithms import RSAAlgorithm
+from pkce import challenge, new_verifier
+
+
+class KeySetTests(unittest.TestCase):
+    def test_pkce_rfc_7636_example(self):
+        self.assertEqual(challenge("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"),
+                         "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM")
+        self.assertEqual(len(new_verifier()), 43)
+
+    def test_private_symmetric_and_repeated_keys(self):
+        key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+        public = {**RSAAlgorithm.to_jwk(key.public_key(), as_dict=True), "kid": "a"}
+        private = {**RSAAlgorithm.to_jwk(key, as_dict=True), "kid": "a"}
+        self.assertEqual(list(load_keys(json.dumps({"keys": [public]}))), ["a"])
+        for keys in ([private], [public, public], [{"kty": "oct", "k": "AA", "kid": "a"}]):
+            with self.subTest(keys=len(keys)), self.assertRaises(ValueError):
+                load_keys(json.dumps({"keys": keys}))
 
 
 class WebhookTests(unittest.TestCase):

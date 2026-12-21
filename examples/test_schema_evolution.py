@@ -2,7 +2,8 @@ import unittest
 
 from jsonschema import Draft202012Validator
 
-from schema_evolution import OLD, NEW, V1, V2, V2_REQUIRED, observations
+from schema_evolution import OLD, NEW, V1, V2, V2_REQUIRED, observations, narrowing
+from schema_kinds import explain_kind
 
 
 class EvolutionTest(unittest.TestCase):
@@ -12,6 +13,16 @@ class EvolutionTest(unittest.TestCase):
             ("v2 optional", True, True),
             ("v2 required", False, True),
         ])
+
+    def test_printed_narrowing(self):
+        self.assertEqual(narrowing(), [True, False])
+
+    def test_notices_by_kind(self):
+        self.assertEqual(explain_kind({"type": "follow", "user": "user-b"}), [])
+        self.assertEqual(explain_kind({"type": "comment", "user": "user-b", "text": 7}), [("/text", "type")])
+        for value in ({}, [], {"type": []}, {"type": "erase"}):
+            with self.subTest(value=value):
+                self.assertEqual(explain_kind(value), [("/type", "unknown kind")])
 
     def test_open_schema_new_constraint_can_narrow(self):
         open_v1 = {**V1, "additionalProperties": True}

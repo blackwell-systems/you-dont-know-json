@@ -14,6 +14,11 @@ def aad_roundtrip():
     plaintext = b'{"bio":"Hello"}'
     ciphertext_and_tag = cipher.encrypt(nonce, plaintext, aad)
     return cipher, nonce, aad, ciphertext_and_tag
+
+
+def open_box(cipher, nonce, aad, ciphertext_and_tag):
+    # InvalidTag means that no byte of the result can be used.
+    return cipher.decrypt(nonce, ciphertext_and_tag, aad)
 # end::aead-specimen[]
 
 

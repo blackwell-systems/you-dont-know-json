@@ -1,17 +1,19 @@
 // MongoDB 8.0 fixture; run with mongosh on a disposable server.
 // Creates a uniquely named collection in a dedicated development DB,
 // then drops only that collection. Requires an actual MongoDB server.
+// tag::setup[]
 const demo = db.getSiblingDB("ydkj_storage_fixture");
 const name = "profiles_" + new ObjectId().toHexString();
 const collection = demo.getCollection(name);
 
-function check(condition, message) {
-  if (!condition) throw new Error(message);
-}
-
 function ids(filter) {
   return collection.find(filter, { _id: 1 })
     .sort({ _id: 1 }).toArray().map(x => x._id).join(",");
+}
+// end::setup[]
+
+function check(condition, message) {
+  if (!condition) throw new Error(message);
 }
 
 try {
@@ -32,6 +34,7 @@ try {
     }
   });
   // end::validator[]
+  // tag::load[]
   collection.insertMany([
     { _id: "user-a", username: "alice", revision: NumberInt(0),
       created: ISODate("2026-01-01T00:00:00Z"), bio: null,
@@ -44,6 +47,7 @@ try {
       created: ISODate("2026-01-03T00:00:00Z"), bio: "Hi",
       skills: ["Go", "Python"], ratings: [{ skill: "Go", level: 5 }] }
   ]);
+  // end::load[]
 
   // tag::indexes[]
   collection.createIndex({ username: 1 }, { unique: true });
@@ -61,6 +65,11 @@ try {
   check(ids({ bio: { $exists: false } }) === "user-b", "missing");
   check(ids({ bio: { $type: "null" } }) === "user-a", "explicit null");
   check(ids({ skills: "Go" }) === "user-a,user-c", "skills match");
+
+  // tag::public[]
+  printjson(collection.findOne(
+    { _id: "user-c" }, { username: 1, bio: 1, skills: 1 }));
+  // end::public[]
 
   // tag::same-element[]
   print(ids({ "ratings.skill": "Go", "ratings.level": { $gte: 4 } }));

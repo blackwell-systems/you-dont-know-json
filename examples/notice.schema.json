@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "type": {"const": "follow"},
+        "user": {"type": "string"}
+      },
+      "required": ["type", "user"],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {"const": "comment"},
+        "user": {"type": "string"},
+        "text": {"type": "string", "maxLength": 500}
+      },
+      "required": ["type", "user", "text"],
+      "additionalProperties": false
+    }
+  ]
+}

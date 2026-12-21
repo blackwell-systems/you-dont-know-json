@@ -10,6 +10,7 @@ from yaml.tokens import AliasToken, AnchorToken, DirectiveToken, TagToken
 
 from rpc_protocol import unique_members, decode
 
+# tag::limits[]
 MAX_SOURCE = 32_768
 MAX_DEPTH = 32
 MAX_NODES = 4096
@@ -17,13 +18,14 @@ MAX_NODES = 4096
 
 class ConfigError(ValueError):
     pass
-
-
-class ConfigLoader(yaml.SafeLoader):
-    """Selected PyYAML resolver plus explicit mapping admission."""
+# end::limits[]
 
 
 # tag::yaml-mapping[]
+class ConfigLoader(yaml.SafeLoader):
+    """PyYAML's safe rules, and a stricter one for mappings."""
+
+
 def string_mapping(loader, node):
     result = {}
     for key_node, value_node in node.value:
@@ -42,17 +44,18 @@ ConfigLoader.add_constructor(
 # end::yaml-mapping[]
 
 
+# tag::yaml-profile[]
 def yaml_profile(text):
-    # This profile forbids graph features and explicit tag/dialect choices.
     for token in yaml.scan(text, Loader=yaml.SafeLoader):
         if isinstance(token, (AliasToken, AnchorToken,
                               DirectiveToken, TagToken)):
             raise ConfigError("YAML feature outside profile")
     return yaml.load(text, Loader=ConfigLoader)
+# end::yaml-profile[]
 
 
+# tag::check-tree[]
 def check_tree(value):
-    """Check a materialized tree, not an allocation limit on the parser."""
     pending = [(value, 0)]
     count = 0
     while pending:
@@ -79,6 +82,7 @@ def check_tree(value):
                 raise ConfigError("non-finite number")
         elif item is not None and kind is not bool:
             raise ConfigError("non-JSON value")
+# end::check-tree[]
 
 
 # tag::parse-config[]

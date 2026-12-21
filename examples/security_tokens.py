@@ -12,6 +12,7 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 
 from rpc_protocol import Dispatcher, RPCError, unique_members
 
+# tag::setup[]
 ISSUER = "https://issuer.example.test"
 AUDIENCE = "socialdev-profile"
 TYPE = "socialdev-access+jwt"
@@ -32,8 +33,10 @@ def fail():
 def identifier(value):
     return (isinstance(value, str)
             and re.fullmatch(r"[A-Za-z0-9_-]{1,80}", value) is not None)
+# end::setup[]
 
 
+# tag::open[]
 def decode_segment(segment):
     if not re.fullmatch(rb"[A-Za-z0-9_-]+", segment):
         fail()
@@ -52,6 +55,7 @@ def strict_object(segment):
     if type(value) is not dict:
         fail()
     return value
+# end::open[]
 
 
 # tag::profile-shape[]
@@ -78,6 +82,7 @@ def check_claims(claims):
 # end::profile-shape[]
 
 
+# tag::principal[]
 @dataclass(frozen=True)
 class Principal:
     issuer: str
@@ -85,8 +90,10 @@ class Principal:
     scopes: frozenset
     token_id: str
     expires_at: int
+# end::principal[]
 
 
+# tag::verifier[]
 class Verifier:
     def __init__(self, keys):
         self.keys = dict(keys)
@@ -95,6 +102,7 @@ class Verifier:
                     or not isinstance(key, rsa.RSAPublicKey)
                     or key.key_size < 2048):
                 raise ValueError("Invalid trusted key configuration")
+    # end::verifier[]
 
     # tag::token-preflight[]
     def preflight(self, token):
@@ -137,11 +145,13 @@ class Verifier:
     # end::token-verify[]
 
 
+# tag::claims[]
 def claims_for(subject="user-a", scope="profile:read", now=None):
     now = int(time.time()) if now is None else now
     return {"iss": ISSUER, "aud": AUDIENCE, "sub": subject,
             "iat": now, "nbf": now, "exp": now + MAX_LIFETIME,
             "scope": scope, "jti": secrets.token_hex(16)}
+# end::claims[]
 
 
 # tag::token-issue[]
@@ -151,6 +161,20 @@ def mint(private_key, kid, subject, scope):
     return jwt.encode(claims, private_key, algorithm="RS256",
                       headers={"kid": kid, "typ": TYPE})
 # end::token-issue[]
+
+
+# tag::load-keys[]
+def load_keys(text):
+    """Turn a published key set into the map that Verifier needs."""
+    keys = {}
+    for item in json.loads(text)["keys"]:
+        if item.get("kty") != "RSA" or "d" in item:
+            raise ValueError("Public RSA keys only")
+        if item["kid"] in keys:
+            raise ValueError("Repeated key identifier")
+        keys[item["kid"]] = jwt.PyJWK(item, "RS256").key
+    return keys
+# end::load-keys[]
 
 
 # tag::secured-dispatch[]

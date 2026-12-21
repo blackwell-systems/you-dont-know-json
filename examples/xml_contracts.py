@@ -1,6 +1,7 @@
 """Fixed trusted XML specimens to separate parsing, schema and query."""
 from lxml import etree
 
+# tag::schema[]
 SCHEMA = b"""<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:element name="profile">
     <xs:complexType>
@@ -10,6 +11,7 @@ SCHEMA = b"""<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
     </xs:complexType>
   </xs:element>
 </xs:schema>"""
+# end::schema[]
 
 COMPLETE = b"<profile><username>alice</username></profile>"
 INCOMPLETE = b"<profile/>"

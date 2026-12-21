@@ -6,6 +6,7 @@ import threading
 from rpc_protocol import MAX_BYTES
 
 
+# tag::handler[]
 def http_handler(dispatcher):
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *_args):
@@ -14,7 +15,9 @@ def http_handler(dispatcher):
         def setup(self):
             super().setup()
             self.connection.settimeout(2)
+        # end::handler[]
 
+        # tag::finish[]
         def finish_response(self, status, body=b""):
             self.send_response(status)
             if body:
@@ -24,6 +27,7 @@ def http_handler(dispatcher):
             self.end_headers()
             if body:
                 self.wfile.write(body)
+        # end::finish[]
 
         # tag::http[]
         def do_POST(self):

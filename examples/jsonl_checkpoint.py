@@ -17,6 +17,7 @@ def export_identity(source):
 # end::identity[]
 
 
+# tag::initialize[]
 def initialize(db, identity):
     with db:
         db.execute("""
@@ -40,8 +41,10 @@ def initialize(db, identity):
     if digest != identity:
         raise ValueError("export identity changed")
     return offset, number
+# end::initialize[]
 
 
+# tag::validate[]
 def validate_profile(value):
     if (not isinstance(value, dict)
             or not isinstance(value.get("id"), str)
@@ -49,6 +52,7 @@ def validate_profile(value):
             or type(value.get("verified")) is not bool):
         raise ValueError("invalid profile")
     return value["id"], value["username"], int(value["verified"])
+# end::validate[]
 
 
 # tag::commit[]

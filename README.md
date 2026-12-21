@@ -19,20 +19,20 @@ Most show one decision from the book in a small program, and leave out what a pr
 
 | Chapter | Files to start with |
 | --- | --- |
-| 1 | `duplicate_names.py`, `representation.py`, `representation.mjs`, `socialdev.py` |
+| 1 | `duplicate_names.py`, `representation.py`, `representation.mjs`, `stringify.mjs`, `absent.go`, `socialdev.py` |
 | 2 | `compatibility.py`, `profile_adapter.py`, `count_failures.sh` |
-| 3 | `schema_validation.py`, `schema_composition.py`, `schema_references.py`, `schema_evolution.py` |
-| 4 | `storage_sqlite.py`, `storage_postgres.sql`, `storage_mongodb.js`, `bson_layout.py` |
-| 5 | `wire_formats.py`, `wire_generated_checks.py`, `wire_profile.proto` |
-| 6 | `rpc_protocol.py`, `rpc_client.py`, `rpc_transports.py` |
-| 7 | `jsonl_simple.py`, `jsonl_records.py`, `jsonl_window.py`, `jsonl_checkpoint.py`, `jsonl_stream.mjs` |
-| 8 | `security_tokens.py`, `security_refresh.py`, `security_admission.py`, `webhook_signature.py` |
+| 3 | `schema_validation.py`, `schema_composition.py`, `schema_references.py`, `schema_evolution.py`, `schema_kinds.py`, `bio_ajv.mjs` |
+| 4 | `storage_sqlite.py`, `storage_postgres.sql`, `storage_mongodb.js`, `bio_postgres.mjs`, `bson_layout.py` |
+| 5 | `wire_formats.py`, `wire_generated_checks.py`, `wire_profile.proto`, `wire_evolution.proto`, `profile_msgpack.mjs` |
+| 6 | `rpc_protocol.py`, `rpc_client.py`, `rpc_transports.py`, `rpc_serve.py`, `rpc_server.mjs`, `rpc_batch.mjs`, `rpc_socket.mjs` |
+| 7 | `jsonl_simple.py`, `jsonl_readline.mjs`, `count_failures.go`, `jsonl_records.py`, `jsonl_filter.py`, `jsonl_window.py`, `jsonl_checkpoint.py`, `jsonl_stream.mjs`, `jsonl_response.mjs` |
+| 8 | `security_tokens.py`, `security_refresh.py`, `security_admission.py`, `webhook_signature.py`, `forged_tokens.mjs`, `verify_jose.mjs`, `webhook.mjs`, `merge.mjs`, `token_demo.py`, `jwe_demo.py`, `pkce.py` |
 | 9 | `architecture_audit.py`, `xml_contracts.py` |
-| 10 | `config_formats.py`, `config_lifecycle.py` |
-| 11 | `api_server.py`, `api_state.py`, `api_pages.py`, `api_negotiation.py` |
-| 12 | `pipeline_store.py`, `pipeline_event.py`, `pipeline_time.py`, `pipeline_extract.py` |
-| 13 | `testing_contract.py`, `test_testing_chapter.py`, `test_http_api.py`, `test_pipeline.py` |
-| 14 | `future_evolution.py` |
+| 10 | `config_formats.py`, `config_lifecycle.py`, `config_migrate.py`, `yaml_two_ways.py`, `yaml_two_ways.mjs`, `merge_settings.mjs` |
+| 11 | `api_server.py`, `api_state.py`, `api_pages.py`, `api_negotiation.py`, `bio_server.py`, `bio_client.mjs`, `page_client.mjs`, `api_conversation.py` |
+| 12 | `pipeline_store.py`, `pipeline_event.py`, `pipeline_time.py`, `pipeline_extract.py`, `view_consumer.py`, `change_demo.py` |
+| 13 | `test_event_versions.py`, `test_bad_events.py`, `contract_provider.py`, `contract_verify.py`, `profile_client.mjs`, `load_profile.js`, `views_test.go` |
+| 14 | `future_evolution.py`, `archive_migrate.py` |
 | Appendix A | `reference_rules.py` |
 
 ## Run the Python tests
@@ -53,11 +53,18 @@ Appendix B of the book lists the packages for each chapter, if you want to insta
 
 ## Run the JavaScript tests
 
-You need Node.js 22 and no packages.
+You need Node.js 22. The tests need no packages.
 
 ```sh
 cd examples
 node --test
+```
+
+A few programs need a package. Install the fixed versions first:
+
+```sh
+npm ci
+node bio_ajv.mjs
 ```
 
 ## Run the generated Protobuf example
@@ -66,7 +73,7 @@ After the Python setup above:
 
 ```sh
 python -m pip install grpcio-tools==1.76.0
-python -m grpc_tools.protoc -I. --python_out=. wire_profile.proto
+python -m grpc_tools.protoc -I. --python_out=. wire_profile.proto wire_evolution.proto
 python wire_generated_checks.py
 ```
 
@@ -79,6 +86,13 @@ The PostgreSQL file rolls back its changes, and the MongoDB file drops the colle
 psql -X -v ON_ERROR_STOP=1 -f storage_postgres.sql   # PostgreSQL 18
 mongosh --file storage_mongodb.js                    # MongoDB 8.0
 ```
+
+The program `bio_postgres.mjs` needs `npm ci` first, and reads the address and password of a PostgreSQL server from `PGHOST`, `PGPORT`, `PGUSER` and `PGPASSWORD`.
+
+## Run the Kafka and load test examples
+
+Chapter 12 gives the commands for `send_views.py` and `view_consumer.py`, which need Docker and `requirements-kafka.txt`.
+Chapter 13 gives those for `load_profile.js`, which needs [k6](https://k6.io), and for `views_test.go`, which needs Go and an empty directory of its own.
 
 `wire_cbor_native_check.py` is optional and needs the libcbor 0.10 shared library on Linux.
 

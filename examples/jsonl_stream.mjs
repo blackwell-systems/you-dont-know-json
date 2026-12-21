@@ -1,6 +1,5 @@
 // Selected trusted-export profile: bounded framing, strict UTF-8,
 // LF required, CRLF accepted, native JSON.parse member policy.
-import {pipeline} from "node:stream/promises";
 
 // tag::frames[]
 export async function* frames(source, limit = 16384) {
@@ -53,6 +52,8 @@ export async function* project(source) {
 // end::projection[]
 
 // tag::pipeline[]
+import {pipeline} from "node:stream/promises";
+
 export async function projectStream(source, destination) {
   await pipeline(source, project, destination);
 }

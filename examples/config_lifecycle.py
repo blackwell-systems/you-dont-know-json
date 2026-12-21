@@ -2,6 +2,7 @@
 from copy import deepcopy
 from dataclasses import dataclass
 from hashlib import sha256
+import argparse
 import re
 from threading import Lock
 import json
@@ -10,14 +11,18 @@ from jsonschema import Draft202012Validator
 from config_formats import ConfigError, check_tree, stable_bytes
 
 
+# tag::helpers[]
 def obj(properties, required=None):
+    if required is None:
+        required = list(properties)
     return {"type": "object", "properties": properties,
-            "required": list(properties) if required is None else required,
+            "required": required,
             "additionalProperties": False}
 
 
 def integer(low, high):
     return {"type": "integer", "minimum": low, "maximum": high}
+# end::helpers[]
 
 
 # tag::config-schema[]
@@ -49,8 +54,9 @@ SCHEMA = obj({
 # end::config-schema[]
 
 
+# tag::partial[]
 def partial(schema):
-    """Relax required fields, never scalar constraints or unknown keys."""
+    """Let a layer omit settings; keep every other rule."""
     result = deepcopy(schema)
     if result.get("type") == "object":
         result.pop("required", None)
@@ -64,8 +70,10 @@ def partial(schema):
 Draft202012Validator.check_schema(SCHEMA)
 FULL = Draft202012Validator(SCHEMA)
 FRAGMENT = Draft202012Validator(partial(SCHEMA))
+# end::partial[]
 
 
+# tag::validate[]
 def validate(validator, value):
     # Deliberately do not echo data or schema diagnostics into logs.
     if not validator.is_valid(value):
@@ -82,8 +90,10 @@ def exact_integers(value, schema):
     if type(value) is dict:
         for key, item in value.items():
             exact_integers(item, schema["properties"][key])
+# end::validate[]
 
 
+# tag::defaults[]
 DEFAULTS = {
     "version": 1,
     "server": {"port": 8080, "timeout_ms": 1000},
@@ -92,6 +102,7 @@ DEFAULTS = {
     "log": {"level": "info", "note": "local development"},
     "security": {"credential_ref": "secret:profiles-dev"},
 }
+# end::defaults[]
 
 
 # tag::merge-config[]
@@ -133,6 +144,22 @@ def env_fragment(env):
 # end::env-config[]
 
 
+# tag::flag-config[]
+def flag_fragment(arguments):
+    parser = argparse.ArgumentParser(
+        argument_default=argparse.SUPPRESS)
+    parser.add_argument("--workers", type=int)
+    parser.add_argument("--log-level")
+    given = vars(parser.parse_args(arguments))
+    result = {}
+    if "workers" in given:
+        result["worker"] = {"concurrency": given["workers"]}
+    if "log_level" in given:
+        result["log"] = {"level": given["log_level"]}
+    return result
+# end::flag-config[]
+
+
 # tag::resolve-config[]
 def resolve(layers):
     value, provenance = {}, {}
@@ -148,6 +175,7 @@ def resolve(layers):
 # end::resolve-config[]
 
 
+# tag::snapshot[]
 @dataclass(frozen=True)
 class Snapshot:
     generation: int
@@ -164,8 +192,10 @@ def prepare(layers, generation):
     data = stable_bytes(value)
     return Snapshot(generation, data, sha256(data).hexdigest(),
                     tuple(sorted(provenance.items())))
+# end::snapshot[]
 
 
+# tag::store[]
 class Store:
     def __init__(self, initial):
         self._lock = Lock()
@@ -174,6 +204,7 @@ class Store:
     def active(self):
         with self._lock:
             return self._active
+    # end::store[]
 
     # tag::activate-config[]
     def reload(self, layers, expected_generation):
@@ -187,6 +218,7 @@ class Store:
 
 
 def observations():
+    # tag::layers[]
     layers = [
         ("defaults", DEFAULTS),
         ("deployment", {"server": {"port": 9090},
@@ -195,8 +227,23 @@ def observations():
         ("flags", {"log": {"level": "warn", "note": None}}),
     ]
     value, origins = resolve(layers)
+    # end::layers[]
     print("effective:", stable_bytes(value).decode())
     print("port origin:", origins[("server", "port")])
+    # tag::opening[]
+    layers = [("defaults", DEFAULTS),
+              ("file", {"worker": {"concurrency": 12}})]
+    try:
+        resolve(layers)
+    except ConfigError as error:
+        print("file alone:", error)
+    layers.append(("environment",
+                   env_fragment({"SOCIALDEV_WORKERS": "4"})))
+    value, origins = resolve(layers)
+    print("with the environment:", value["worker"]["concurrency"],
+          "from", origins["worker", "concurrency"])
+    # end::opening[]
+    layers = [("defaults", DEFAULTS)]
     store = Store(layers)
     try:
         store.reload(layers + [("bad", {"worker": {"concurrency": 12}})], 0)

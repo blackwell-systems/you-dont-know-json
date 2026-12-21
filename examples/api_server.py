@@ -31,6 +31,24 @@ def problem(fault):
 # end::problem[]
 
 
+# tag::cors[]
+def share(allowed, method, headers, fields):
+    """Let browser code from one web origin use this API."""
+    vary = fields.get("Vary")
+    fields["Vary"] = f"{vary}, Origin" if vary else "Origin"
+    if headers.get_all("Origin", []) != [allowed]:
+        return
+    fields["Access-Control-Allow-Origin"] = allowed
+    fields["Access-Control-Expose-Headers"] = "ETag, Retry-After"
+    if (method == "OPTIONS"
+            and header(headers, "Access-Control-Request-Method")):
+        fields["Access-Control-Allow-Methods"] = "GET, PUT, PATCH"
+        fields["Access-Control-Allow-Headers"] = (
+            "Authorization, Content-Type, If-Match")
+        fields["Access-Control-Max-Age"] = "600"
+# end::cors[]
+
+
 def header(headers, name):
     values = headers.get_all(name, [])
     if len(values) > 1:
@@ -51,21 +69,27 @@ def none_match(field, current):
 # end::weak-match[]
 
 
+# tag::require-match[]
 def require_match(field):
     if field is None:
-        raise ApiFault(428, "precondition-required", "Supply biography ETag.")
+        raise ApiFault(428, "precondition-required",
+                       "Supply biography ETag.")
     if not re.fullmatch(TAG, field):
-        raise ApiFault(400, "validator-profile", "One strong ETag required.")
+        raise ApiFault(400, "validator-profile",
+                       "One strong ETag required.")
     return field
+# end::require-match[]
 
 
 class API:
-    def __init__(self, verifier, limiter=None, clock=time.monotonic):
+    def __init__(self, verifier, limiter=None, clock=time.monotonic,
+                 web_origin=None):
         self.accounts = Accounts()
         self.verifier = verifier
         self.cursor_key = secrets.token_bytes(32)
         self.limiter = limiter
         self.clock = clock
+        self.web_origin = web_origin
 
     # tag::authorize[]
     def authority(self, headers, user, scope):
@@ -146,13 +170,15 @@ class API:
             out["Link"] = f'<{link}>; rel="next"'
         return 200, out, body
 
+    # tag::write[]
     def write(self, headers, user, method, raw):
         principal = self.authority(headers, user, "profile:write")
         media = (header(headers, "Content-Type") or "").lower()
+        coding = header(headers, "Content-Encoding") or "identity"
         permitted = (JSON,) if method == "PUT" else PATCH_TYPES
-        if media not in permitted or header(headers, "Content-Encoding") not in (
-                None, "identity"):
-            raise ApiFault(415, "unsupported-media", "Unsupported edit format.",
+        if media not in permitted or coding != "identity":
+            raise ApiFault(415, "unsupported-media",
+                           "Unsupported edit format.",
                            {"Accept-Patch": ", ".join(PATCH_TYPES)})
         expected = require_match(header(headers, "If-Match"))
         if self.limiter:
@@ -163,9 +189,13 @@ class API:
         self.accounts.update(user, expected, media, raw)
         # No validator on this transformed write response. Re-read it.
         return 204, {"Cache-Control": "no-store"}, b""
+    # end::write[]
 
     def dispatch(self, method, target, headers, body):
-        url = urlsplit(target)
+        try:
+            url = urlsplit(target)
+        except ValueError:
+            raise ApiFault(400, "target", "Invalid target.") from None
         if url.scheme or url.netloc or url.fragment:
             raise ApiFault(400, "target", "Origin-form target required.")
         collection = url.path == "/v1/users"
@@ -233,17 +263,22 @@ def handler_for(api):
 
         def serve(self):
             self.close_connection = True
+            # tag::faults[]
             try:
                 status, fields, body = api.dispatch(
                     self.command, self.path, self.headers, self.body())
             except ApiFault as fault:
                 status, fields, body = problem(fault)
-            except (HeaderError, ValueError):
+            except HeaderError:
                 status, fields, body = problem(
-                    ApiFault(400, "request", "Unsupported request syntax."))
+                    ApiFault(400, "request",
+                             "Unsupported request syntax."))
             except TimeoutError:
                 status, fields, body = problem(
                     ApiFault(408, "timeout", "Request body timed out."))
+            # end::faults[]
+            if api.web_origin:
+                share(api.web_origin, self.command, self.headers, fields)
             self.send_response(status)
             for name, value in fields.items():
                 self.send_header(name, value)

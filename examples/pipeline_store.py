@@ -11,38 +11,51 @@ from jsonl_records import records
 from pipeline_event import normalize, Rejected, effect_bytes
 
 
+TABLES = """
+-- tag::tables[]
+CREATE TABLE IF NOT EXISTS sources (
+  name TEXT PRIMARY KEY NOT NULL,
+  digest TEXT NOT NULL, size INTEGER NOT NULL,
+  next_byte INTEGER NOT NULL DEFAULT 0,
+  handled INTEGER NOT NULL DEFAULT 0,
+  complete INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS inbox (
+  producer TEXT NOT NULL, event_id TEXT NOT NULL,
+  effect BLOB NOT NULL, PRIMARY KEY (producer, event_id));
+CREATE TABLE IF NOT EXISTS windows (
+  profile TEXT NOT NULL, start INTEGER NOT NULL,
+  views INTEGER NOT NULL
+    CHECK (typeof(views) = 'integer' AND views >= 0),
+  PRIMARY KEY (profile, start));
+CREATE TABLE IF NOT EXISTS outcomes (
+  name TEXT NOT NULL REFERENCES sources(name),
+  ordinal INTEGER NOT NULL,
+  start_byte INTEGER NOT NULL, end_byte INTEGER NOT NULL,
+  status TEXT NOT NULL
+    CHECK (status IN ('applied', 'duplicate', 'quarantined')),
+  reason TEXT, PRIMARY KEY (name, ordinal));
+CREATE TABLE IF NOT EXISTS outbox (
+  producer TEXT NOT NULL, event_id TEXT NOT NULL,
+  effect BLOB NOT NULL, sent INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (producer, event_id),
+  FOREIGN KEY (producer, event_id)
+    REFERENCES inbox(producer, event_id));
+-- end::tables[]
+"""
+
+
+# tag::connect[]
 def connect(path):
     db = sqlite3.connect(path, timeout=5)
     db.execute("PRAGMA foreign_keys=ON")
     db.execute("PRAGMA synchronous=EXTRA")
     db.execute("PRAGMA journal_mode=DELETE")
-    db.executescript("""
-       CREATE TABLE IF NOT EXISTS sources (
-         name TEXT PRIMARY KEY NOT NULL, digest TEXT NOT NULL,
-         size INTEGER NOT NULL, next_byte INTEGER NOT NULL DEFAULT 0,
-         handled INTEGER NOT NULL DEFAULT 0, complete INTEGER NOT NULL DEFAULT 0);
-       CREATE TABLE IF NOT EXISTS inbox (
-         producer TEXT NOT NULL, event_id TEXT NOT NULL, effect BLOB NOT NULL,
-         PRIMARY KEY (producer, event_id));
-       CREATE TABLE IF NOT EXISTS windows (
-         profile TEXT NOT NULL, start INTEGER NOT NULL, views INTEGER NOT NULL
-           CHECK(typeof(views)='integer' AND views >= 0),
-         PRIMARY KEY(profile, start));
-       CREATE TABLE IF NOT EXISTS outcomes (
-         name TEXT NOT NULL REFERENCES sources(name),
-         ordinal INTEGER NOT NULL, start_byte INTEGER NOT NULL,
-         end_byte INTEGER NOT NULL, status TEXT NOT NULL
-           CHECK(status IN ('applied','duplicate','quarantined')),
-         reason TEXT, PRIMARY KEY(name, ordinal));
-       CREATE TABLE IF NOT EXISTS outbox (
-         producer TEXT NOT NULL, event_id TEXT NOT NULL,
-         effect BLOB NOT NULL, sent INTEGER NOT NULL DEFAULT 0,
-         PRIMARY KEY(producer,event_id),
-         FOREIGN KEY(producer,event_id) REFERENCES inbox(producer,event_id));
-    """)
+    db.executescript(TABLES)
     return db
+# end::connect[]
 
 
+# tag::transaction[]
 @contextmanager
 def transaction(db):
     db.execute("BEGIN IMMEDIATE")
@@ -52,17 +65,22 @@ def transaction(db):
     except BaseException:
         db.rollback()
         raise
+# end::transaction[]
 
 
+# tag::register[]
 def register(db, name, digest, size):
     with transaction(db):
-        db.execute("""INSERT INTO sources(name,digest,size) VALUES(?,?,?)
-                      ON CONFLICT(name) DO NOTHING""", (name, digest, size))
-        row = db.execute("""SELECT digest,size,next_byte,handled,complete
-                            FROM sources WHERE name=?""", (name,)).fetchone()
+        db.execute("""INSERT INTO sources(name, digest, size)
+                      VALUES (?, ?, ?) ON CONFLICT(name) DO NOTHING
+                      """, (name, digest, size))
+        row = db.execute("""
+            SELECT digest, size, next_byte, handled, complete
+            FROM sources WHERE name=?""", (name,)).fetchone()
         if row[:2] != (digest, size):
             raise ValueError("immutable source identity changed")
     return row[2:]
+# end::register[]
 
 
 # tag::effect[]
@@ -88,6 +106,7 @@ def apply_effect(db, event):
 # end::effect[]
 
 
+# tag::classify[]
 def classify(record):
     if not record.terminated:
         raise ValueError("source ended outside a complete frame")
@@ -97,6 +116,7 @@ def classify(record):
         return normalize(record.value), None
     except Rejected as exc:
         return None, str(exc)
+# end::classify[]
 
 
 # tag::commit-outcome[]
@@ -153,17 +173,21 @@ def ingest(db, name, source, limit=None, fault=lambda _: None):
 # end::ingest[]
 
 
+# tag::report[]
 def report(db, name):
     progress = db.execute("""SELECT size,next_byte,handled,complete
-                            FROM sources WHERE name=?""", (name,)).fetchone()
+                            FROM sources WHERE name=?
+                          """, (name,)).fetchone()
     if progress is None:
         raise ValueError("unknown source")
     counts = dict(db.execute("""SELECT status,count(*) FROM outcomes
                               WHERE name=? GROUP BY status""", (name,)))
     size, end, handled, complete = progress
     return {"bytes": size, "committed_bytes": end, "handled": handled,
-            "complete": bool(complete), **{label: counts.get(label, 0)
-                for label in ("applied", "duplicate", "quarantined")}}
+            "complete": bool(complete),
+            **{label: counts.get(label, 0) for label in
+               ("applied", "duplicate", "quarantined")}}
+# end::report[]
 
 
 # tag::relay[]

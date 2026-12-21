@@ -13,6 +13,7 @@ import unittest
 from jsonl_records import (encode_record, profiles, publish_export,
                            records, write_record)
 from jsonl_checkpoint import import_export, import_path
+from jsonl_filter import EXPORT, keep_verified
 from jsonl_window import ordered_map
 from jsonl_measure import generate, array_count, line_count
 
@@ -353,6 +354,32 @@ class ComparisonTests(unittest.TestCase):
         r = subprocess.run([sys.executable, "-B", "jsonl_simple.py"],
                            cwd=folder, capture_output=True, check=True)
         self.assertEqual(r.stdout.split(), [b"3"])
+
+    def test_filter_reports_and_continues(self):
+        output, seen = BytesIO(), []
+        self.assertEqual(keep_verified(BytesIO(EXPORT), output, seen.append), (2, 2))
+        self.assertEqual([r.value["id"] for r in read(output.getvalue())],
+                         ["user-a", "user-e"])
+        self.assertEqual([s.split(",")[0] for s in seen], ["line 2", "line 3"])
+
+    def test_filter_reads_gzip(self):
+        output = BytesIO()
+        with gzip.open(BytesIO(gzip.compress(EXPORT)), "rb") as source:
+            self.assertEqual(keep_verified(source, output, str), (2, 2))
+
+    @unittest.skipUnless(shutil.which("node"), "Node required")
+    def test_ordinary_loop_in_node(self):
+        r = subprocess.run(["node", "jsonl_readline.mjs"], timeout=10,
+                           cwd=Path(__file__).parent, capture_output=True, check=True)
+        self.assertEqual(r.stdout.split(), [b"3"])
+
+    @unittest.skipUnless(shutil.which("jq"), "jq required")
+    def test_jq_array_to_lines_and_back(self):
+        array = b'[{"id":"user-a"},{"id":"user-b"}]'
+        lines = subprocess.run(["jq", "-c", ".[]"], input=array, capture_output=True, check=True).stdout
+        self.assertEqual(lines, b'{"id":"user-a"}\n{"id":"user-b"}\n')
+        back = subprocess.run(["jq", "-s", "."], input=lines, capture_output=True, check=True).stdout
+        self.assertEqual(json.loads(back), json.loads(array))
 
     @unittest.skipUnless(shutil.which("jq"), "jq required")
     def test_jq_fixed_status_summary(self):

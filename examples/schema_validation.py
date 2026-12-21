@@ -1,4 +1,5 @@
 """Validate decoded values using a pinned schema dialect."""
+# tag::setup[]
 import json
 from pathlib import Path
 
@@ -8,6 +9,7 @@ from duplicate_names import reject_duplicate_names
 from socialdev import reject_constant
 
 SCHEMA_DIR = Path(__file__).parent
+# end::setup[]
 
 
 # tag::schema-load[]
@@ -21,7 +23,9 @@ def load_validator(name):
 # end::schema-load[]
 
 
+# tag::bio[]
 BIO = load_validator("bio-update.schema.json")
+# end::bio[]
 
 
 # tag::validate-bio[]

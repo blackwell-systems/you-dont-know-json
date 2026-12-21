@@ -4,6 +4,7 @@ import json
 import math
 import threading
 
+# tag::limits[]
 MAX_BYTES = 16_384
 MAX_BATCH = 32
 MAX_DEPTH = 64
@@ -13,6 +14,7 @@ ABSENT = object()
 
 class ProfileViolation(ValueError):
     pass
+# end::limits[]
 
 
 def unique_members(pairs):
@@ -24,6 +26,7 @@ def unique_members(pairs):
     return result
 
 
+# tag::hooks[]
 def finite_float(text):
     value = float(text)
     if not math.isfinite(value):
@@ -35,8 +38,10 @@ def bounded_int(text):
     if len(text.lstrip("-")) > 309:
         raise ProfileViolation("integer too long")
     return int(text)
+# end::hooks[]
 
 
+# tag::depth[]
 def check_depth(value):
     pending = [(value, 0)]
     while pending:
@@ -47,6 +52,7 @@ def check_depth(value):
             pending.extend((v, depth + 1) for v in item.values())
         elif isinstance(item, list):
             pending.extend((v, depth + 1) for v in item)
+# end::depth[]
 
 
 def invalid_constant(text):
@@ -73,6 +79,7 @@ def encode(value):
 # end::decode[]
 
 
+# tag::error[]
 class RPCError(Exception):
     def __init__(self, code, message):
         self.code = code
@@ -83,6 +90,7 @@ class RPCError(Exception):
 def error(code, message, request_id=None):
     return {"jsonrpc": "2.0", "id": request_id,
             "error": {"code": code, "message": message}}
+# end::error[]
 
 
 # tag::envelope[]
@@ -104,11 +112,13 @@ def valid_request(obj):
 # end::envelope[]
 
 
+# tag::table[]
 class Dispatcher:
     def __init__(self, methods):
         if any(name.startswith("rpc.") for name in methods):
             raise ValueError("reserved method prefix")
         self.methods = dict(methods)
+    # end::table[]
 
     # tag::invoke[]
     def invoke(self, request):
@@ -178,6 +188,7 @@ class Dispatcher:
     # end::body[]
 
 
+# tag::state[]
 class SocialDev:
     """In-memory state; actor is a trusted fixture, not a credential."""
     def __init__(self):
@@ -186,7 +197,9 @@ class SocialDev:
         self.views = 0
         self.operations = {}
         self.lock = threading.RLock()
+    # end::state[]
 
+    # tag::methods[]
     def dispatcher(self, actor):
         return Dispatcher({
             "profile.get": self.get,
@@ -197,7 +210,9 @@ class SocialDev:
                     actor, user_id, bio, expected_revision,
                     operation_key),
         })
+    # end::methods[]
 
+    # tag::get[]
     def check_id(self, user_id):
         if user_id != "user-a":
             raise RPCError(-32602, "Invalid profile identifier")
@@ -208,6 +223,7 @@ class SocialDev:
             return {"id": user_id, "username": "alice",
                     "bio": self.bio, "revision": self.revision,
                     "views": self.views}
+    # end::get[]
 
     def get_bio(self, user_id):
         return self.get(user_id)["bio"]

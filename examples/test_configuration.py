@@ -2,6 +2,8 @@ import json
 from copy import deepcopy
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+import subprocess
+import sys
 from threading import Barrier
 import unittest
 import tomllib
@@ -11,7 +13,9 @@ import json5
 import yaml
 
 from config_formats import ConfigError, parse_config, stable_bytes
-from config_lifecycle import DEFAULTS, Store, env_fragment, resolve
+from config_lifecycle import DEFAULTS, Store, env_fragment, flag_fragment, resolve
+from config_migrate import compare
+from value_diff import differences
 
 
 class ConfigFormats(unittest.TestCase):
@@ -130,6 +134,35 @@ class ConfigFormats(unittest.TestCase):
         for body in (b" " * 32769, deep, large, b'{"x":9007199254740992}'):
             with self.subTest(length=len(body)), self.assertRaises(ConfigError):
                 parse_config("json", body)
+
+
+class PrintedPrograms(unittest.TestCase):
+    def test_yaml_table(self):
+        done = subprocess.run([sys.executable, "-B", "yaml_two_ways.py"], check=True,
+                              cwd=Path(__file__).parent, capture_output=True, text=True)
+        self.assertEqual(done.stdout.splitlines(), [
+            "country False", "mask 8", "port '08080'", "mode 493", "time 1342",
+            "released datetime.date(2026, 12, 20)", "version 1.2"])
+
+    def test_an_absent_flag_changes_nothing(self):
+        self.assertEqual(flag_fragment([]), {})
+        self.assertEqual(flag_fragment(["--workers", "6", "--log-level", "warn"]),
+                         {"worker": {"concurrency": 6}, "log": {"level": "warn"}})
+        layers = [("defaults", DEFAULTS), ("flags", flag_fragment([]))]
+        self.assertEqual(resolve(layers)[0], DEFAULTS)
+
+    def test_printed_block_strings_and_tables(self):
+        self.assertEqual(yaml.safe_load("literal: |\n  one\n  two\nfolded: >-\n  one\n  two\n"),
+                         {"literal": "one\ntwo\n", "folded": "one two"})
+        text = '[[queue]]\nname = "profiles"\n[[queue]]\nname = "exports"\nlimit = 2\n'
+        self.assertEqual(len(tomllib.loads(text)["queue"]), 2)
+
+    def test_faithful_translation_has_no_difference(self):
+        self.assertEqual(compare("yaml", b"server:\n  timeout_ms: 10000\nlog:\n  note: null\n"), ([], []))
+        self.assertEqual(list(differences({"a": 1}, {"a": True})), [("/a", 1, True)])
+        self.assertEqual(list(differences({"a": [1, {"n": 1}]}, {"a": [True, {"n": 1.0}]})),
+                         [("/a/0", 1, True), ("/a/1/n", 1, 1.0)])
+        self.assertEqual(list(differences([1], [1, 2])), [("", [1], [1, 2])])
 
 
 class ConfigLifecycle(unittest.TestCase):

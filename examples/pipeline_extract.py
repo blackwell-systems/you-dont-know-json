@@ -1,5 +1,6 @@
 """Staged export using the actual Chapter 11 loopback public profile API."""
 from http.client import HTTPConnection
+import re
 from urllib.parse import urlsplit
 
 from api_state import PUBLIC
@@ -18,21 +19,24 @@ def require_page(path):
         raise ValueError("invalid continuation")
 
 
+# tag::fetch[]
 def fetch_page(port, path, max_body=8192):
     require_page(path)
     conn = HTTPConnection("127.0.0.1", port, timeout=2)
     try:
-        conn.request("GET", path, headers={"Accept": "application/json",
-                                          "Accept-Encoding": "identity"})
+        conn.request("GET", path, headers={
+            "Accept": "application/json",
+            "Accept-Encoding": "identity"})
         response = conn.getresponse()
-        if (response.status != 200
-                or response.getheader("Content-Type") != "application/json"
-                or response.getheader("Content-Encoding") not in (None, "identity")):
+        media = response.getheader("Content-Type")
+        coding = response.getheader("Content-Encoding", "identity")
+        if (response.status, media, coding) != (
+                200, "application/json", "identity"):
             raise ValueError("unexpected page response")
         length = response.getheader("Content-Length")
-        if length is None or not length.isascii() or not length.isdecimal():
+        if not re.fullmatch("[0-9]{1,9}", length or ""):
             raise ValueError("invalid response length")
-        if not 0 <= int(length) <= max_body:
+        if int(length) > max_body:
             raise ValueError("page too large")
         data = response.read(max_body + 1)
         if len(data) != int(length):
@@ -40,6 +44,7 @@ def fetch_page(port, path, max_body=8192):
         return decode_payload(data)
     finally:
         conn.close()
+# end::fetch[]
 
 
 # tag::pages[]

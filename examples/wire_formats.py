@@ -6,7 +6,9 @@ import math
 import msgpack
 import zstandard
 
+# tag::profile[]
 PROFILE = {"id": "user-a", "username": "alice", "verified": True}
+# end::profile[]
 # Independent literal CBOR and Protobuf specimens, decoded in separate QA.
 CBOR_PROFILE = bytes.fromhex(
     "a3 62 69 64 66 75 73 65 72 2d 61"
@@ -119,6 +121,7 @@ def response_variant(value, media_type, coding):
 # end::http-variant[]
 
 
+# tag::dataset[]
 def dataset(n):
     # Deterministic fictional records, not an acquired dataset.
     return [
@@ -128,6 +131,7 @@ def dataset(n):
          "bio": "Distributed systems developer" if i % 5 else None}
         for i in range(n)
     ]
+# end::dataset[]
 
 
 # tag::measure[]
@@ -183,11 +187,13 @@ def read_frame(stream):
 # end::framing[]
 
 
+# tag::write-frame[]
 def frame(value):
     data = pack(value)
     if not 1 <= len(data) <= 65536:
         raise ValueError("invalid frame size")
     return len(data).to_bytes(4, "big") + data
+# end::write-frame[]
 
 
 # tag::varint[]

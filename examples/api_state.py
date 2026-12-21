@@ -14,6 +14,7 @@ from wire_formats import json_bytes
 PUBLIC = profile_validator()
 
 
+# tag::tags[]
 def entity_tag(media, coding, body, revision=None, resource=""):
     parts = [media.encode(), coding.encode(), body,
              str(revision).encode(), resource.encode()]
@@ -28,8 +29,10 @@ def bio_tag(account):
     return entity_tag("application/json", "identity",
                       json_bytes({"bio": account["bio"]}),
                       account["revision"], account["id"])
+# end::tags[]
 
 
+# tag::fault[]
 class ApiFault(Exception):
     def __init__(self, status, code, detail, headers=None, errors=None):
         self.status = status
@@ -37,8 +40,10 @@ class ApiFault(Exception):
         self.detail = detail
         self.headers = headers or {}
         self.errors = errors
+# end::fault[]
 
 
+# tag::validate-bio[]
 def invalid_update(target="/bio"):
     return ApiFault(422, "invalid-update", "Invalid biography update.",
                     errors=[{"target": target,
@@ -54,6 +59,7 @@ def validate_bio_value(candidate):
         return bio
     except (ValueError, TypeError, RecursionError):
         raise invalid_update() from None
+# end::validate-bio[]
 
 
 # tag::patch-bio[]
@@ -94,11 +100,13 @@ def merge_bio(original, patch):
 # end::merge-bio[]
 
 
+# tag::apply-update[]
 def apply_update(original, media, raw):
     try:
         patch = decode(raw)
     except (ValueError, RecursionError):
-        raise ApiFault(400, "malformed-json", "Invalid JSON text.") from None
+        raise ApiFault(400, "malformed-json",
+                       "Invalid JSON text.") from None
     if media == "application/json":
         candidate = patch
     elif media == "application/json-patch+json":
@@ -106,6 +114,7 @@ def apply_update(original, media, raw):
     else:
         candidate = merge_bio(original, patch)
     return validate_bio_value(candidate)
+# end::apply-update[]
 
 
 class Accounts:

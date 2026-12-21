@@ -2,11 +2,11 @@
 from rpc_protocol import decode
 
 
+# tag::response[]
 class InvalidResponse(ValueError):
     pass
 
 
-# tag::response[]
 def validate_response(reply):
     if (not isinstance(reply, dict)
             or reply.get("jsonrpc") != "2.0"
@@ -23,9 +23,11 @@ def validate_response(reply):
 # end::response[]
 
 
+# tag::pending[]
 class Pending:
     def __init__(self):
         self.requests = {}
+    # end::pending[]
 
     # tag::send[]
     def call(self, request_id, method, params):

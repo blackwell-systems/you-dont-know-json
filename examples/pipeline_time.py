@@ -77,6 +77,7 @@ class OpenCircuit(Exception):
     pass
 
 
+# tag::breaker[]
 @dataclass
 class Circuit:
     """Sequential teaching model, not a thread-safe breaker."""
@@ -90,7 +91,8 @@ class Circuit:
             raise ValueError("invalid circuit policy")
 
     def call(self, operation, now):
-        if self.opened is not None and now < self.opened + self.cooldown:
+        if (self.opened is not None
+                and now < self.opened + self.cooldown):
             raise OpenCircuit()
         try:
             result = operation()
@@ -102,3 +104,4 @@ class Circuit:
         self.failures = 0
         self.opened = None
         return result
+# end::breaker[]

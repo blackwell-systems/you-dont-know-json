@@ -1,0 +1,23 @@
+{
+  "consumer": "mobile app",
+  "provider": "profile service",
+  "interactions": [
+    {
+      "name": "a profile that exists",
+      "given": "user-a exists",
+      "request": {"method": "GET", "path": "/v1/users/user-a"},
+      "response": {
+        "status": 200,
+        "body": {"id": "user-a", "username": "alice"}
+      },
+      "compare": {"id": "value", "username": "type"}
+    },
+    {
+      "name": "a profile that does not exist",
+      "given": "user-z does not exist",
+      "request": {"method": "GET", "path": "/v1/users/user-z"},
+      "response": {"status": 404, "body": {}},
+      "compare": {}
+    }
+  ]
+}

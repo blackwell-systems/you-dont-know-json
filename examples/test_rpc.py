@@ -9,7 +9,7 @@ import unittest
 from rpc_client import InvalidResponse, Pending
 from rpc_protocol import (Dispatcher, MAX_BYTES, SAFE_INTEGER,
                           SocialDev, decode, encode)
-from rpc_transports import http_server, websocket_server
+from rpc_transports import http_handler, http_server, websocket_server
 
 
 def call(method="profile.get", params=None, **members):
@@ -318,6 +318,36 @@ class TransportTests(unittest.TestCase):
         with http_server(self.rpc) as port:
             subprocess.run(["node", str(probe), str(port)],
                            check=True, timeout=10)
+
+    @unittest.skipUnless(shutil.which("node"), "Node required")
+    def test_node_batch_client(self):
+        with http_server(self.rpc) as port:
+            done = subprocess.run(["node", "rpc_batch_demo.mjs", f"http://127.0.0.1:{port}/rpc"],
+                                  cwd=Path(__file__).parent, check=True, capture_output=True, timeout=10)
+        profile, unknown = done.stdout.splitlines()
+        self.assertEqual(decode(profile)["result"]["views"], 1)
+        self.assertEqual(decode(unknown)["error"]["code"], -32601)
+
+    @unittest.skipUnless(shutil.which("node"), "Node required")
+    def test_node_socket_client(self):
+        script = """
+import {SocketClient} from "./rpc_socket.mjs";
+const socket = new WebSocket(process.argv[1]);
+await new Promise(open => socket.addEventListener("open", open));
+const client = new SocketClient(socket);
+const names = await Promise.all([
+  client.call("profile.get", ["user-a"]), client.call("profile.getBio", ["user-a"])]);
+const refused = await client.call("missing").catch(error => error.message);
+if (names[0].username !== "alice" || names[1] !== null || refused !== "Method not found") process.exit(1);
+socket.close();
+"""
+        with websocket_server(self.rpc) as port:
+            subprocess.run(["node", "--input-type=module", "-e", script, f"ws://127.0.0.1:{port}"],
+                           cwd=Path(__file__).parent, check=True, timeout=10)
+
+    def test_serve_script_is_importable(self):
+        import rpc_serve
+        self.assertEqual(rpc_serve.http_handler, http_handler)
 
     def test_http_rejections(self):
         with http_server(self.rpc) as port:

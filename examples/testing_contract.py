@@ -75,5 +75,15 @@ def witness_results():
             for name, mutant, value in schema_witnesses()]
 
 
+# tag::witness-run[]
+def show_witnesses():
+    for name, weakened, value in schema_witnesses():
+        print(name,
+              "| original:", SCHEMAS[1].is_valid(value),
+              "| weakened:",
+              Draft202012Validator(weakened).is_valid(value))
+# end::witness-run[]
+
+
 if __name__ == "__main__":
-    print(json.dumps(witness_results()))
+    show_witnesses()

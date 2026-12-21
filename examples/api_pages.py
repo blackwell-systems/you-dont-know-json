@@ -8,7 +8,7 @@ from rpc_protocol import decode
 from wire_formats import json_bytes
 
 
-class CursorError(ValueError):
+class CursorError(Exception):
     pass
 
 
@@ -84,9 +84,11 @@ def offset_page(records, limit, offset):
     return ordered(records, "")[offset:offset + limit]
 
 
+# tag::next-link[]
 def next_link(key, prefix, limit, after):
     if after is None:
         return None
     token = issue_cursor(key, prefix, limit, after)
     return "/v1/users?" + urlencode(
         {"prefix": prefix, "limit": limit, "cursor": token})
+# end::next-link[]

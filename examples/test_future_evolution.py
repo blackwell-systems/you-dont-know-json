@@ -1,10 +1,32 @@
 from copy import deepcopy
+import json
 import unittest
 
 from fastavro._read_common import SchemaResolutionError
 from google.protobuf import json_format
 
+from archive_migrate import LINES, admit, compare, read_any, write_archive
 from future_evolution import AVRO_V1, AVRO_V2, proto_class, relay_observations, resolve_avro
+
+
+class ArchiveMigration(unittest.TestCase):
+    def test_refused_events(self):
+        for text in LINES[1:] + ['{"id":"e5"}', '{"id":"e5","views":-1}', '{"id":"e5","views":2147483648}', "[]"]:
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                admit(json.loads(text))
+
+    def test_library_options_refuse_them_too(self):
+        for text in LINES[1:]:
+            with self.subTest(text=text), self.assertRaises(Exception):
+                write_archive([json.loads(text)], strict=True, validator=True)
+
+    def test_one_reader_for_both_files(self):
+        events = [{"id": "e1", "views": 2}, {"id": "e2", "views": 2**31 - 1}]
+        lines = "".join(json.dumps(e) + "\n" for e in events).encode()
+        self.assertEqual(list(read_any(lines)), list(read_any(write_archive(events))))
+
+    def test_faithful_copy_has_no_difference(self):
+        self.assertEqual(list(compare([{"id": "e1", "views": 2}])), [])
 
 
 class AvroEvolution(unittest.TestCase):

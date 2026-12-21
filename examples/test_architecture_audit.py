@@ -34,9 +34,11 @@ class IntegrationAudit(unittest.TestCase):
     def test_projection_removes_private_and_internal_fields(self):
         self.assertEqual(public_projection(self.record), self.value)
 
+    # tag::whole[]
     def test_direct_storage_shape_invalid(self):
         with self.assertRaises(ValidationError):
             PUBLIC.validate(self.record)
+    # end::whole[]
 
     def test_alternative_layout_public_value(self):
         other = {"id": "user-a", "handle": "alice", "email": "private"}
@@ -149,11 +151,13 @@ class IntegrationAudit(unittest.TestCase):
             self.request("invalid")
         self.assertEqual(self.service.revision, 0)
 
+    # tag::unauthorized[]
     def test_authentic_but_unauthorized(self):
         for token in (self.token(scope="profile:read"),
                       self.token(subject="user-b")):
             self.assertEqual(self.request(token)["error"]["code"], 2001)
         self.assertEqual(self.service.revision, 0)
+    # end::unauthorized[]
 
     def test_valid_json_disallowed_write_shape(self):
         with self.assertRaises(ValueError):
