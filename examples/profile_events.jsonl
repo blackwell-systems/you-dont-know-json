@@ -1,0 +1,5 @@
+{"kind":"profile-read","status":200,"user":"alice"}
+{"kind":"bio-update","status":400,"user":"bob"}
+{"kind":"bio-update","status":403,"user":"alice"}
+{"kind":"profile-read","status":200,"user":"bob"}
+{"kind":"bio-update","status":400,"user":"carol"}

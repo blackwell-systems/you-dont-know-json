@@ -1,0 +1,3 @@
+# For wire_generated_checks.py, with the packages in requirements-wire.txt.
+cbor2==5.6.5
+protobuf==6.33.2

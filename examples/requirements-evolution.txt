@@ -1,0 +1,2 @@
+fastavro==1.14.0
+protobuf==6.33.2

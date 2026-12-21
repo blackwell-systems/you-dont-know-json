@@ -1,0 +1,2 @@
+msgpack==1.2.4
+zstandard==0.25.0

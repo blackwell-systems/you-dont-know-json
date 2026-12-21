@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.example.org/socialdev/comment-tree/v1.json",
+  "$defs": {
+    "Comment": {
+      "type": "object",
+      "properties": {
+        "text": {"type": "string"},
+        "replies": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/Comment"},
+          "maxItems": 8
+        }
+      },
+      "required": ["text", "replies"],
+      "additionalProperties": false
+    }
+  },
+  "$ref": "#/$defs/Comment"
+}

@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package socialdev.wire;
+
+message ProfileV1 {
+  string id = 1;
+  string username = 2;
+  bool verified = 3;
+}
+
+message ProfileV2 {
+  string id = 1;
+  string username = 2;
+  bool verified = 3;
+  optional string display_name = 4;
+}
+
+message ClearBio {}
+
+message BiographyUpdate {
+  oneof change {
+    string bio = 1;
+    ClearBio clear_bio = 2;
+  }
+}

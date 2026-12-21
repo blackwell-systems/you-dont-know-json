@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.example.org/socialdev/public/v1.json",
+  "type": "object",
+  "properties": {
+    "id": {"$ref": "../common/v1.json#/$defs/User~1Id"},
+    "username": {"type": "string"},
+    "bio": {"$ref": "../common/v1.json#/$defs/Bio"}
+  },
+  "required": ["id", "username", "bio"],
+  "additionalProperties": false
+}

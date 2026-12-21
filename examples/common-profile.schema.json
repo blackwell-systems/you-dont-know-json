@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.example.org/socialdev/common/v1.json",
+  "$defs": {
+    "User/Id": {
+      "type": "string",
+      "pattern": "^user-",
+      "minLength": 6
+    },
+    "Bio": {
+      "type": ["string", "null"]
+    }
+  }
+}

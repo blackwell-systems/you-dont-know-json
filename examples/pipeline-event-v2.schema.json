@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://socialdev.example/schemas/view-event-v2",
+  "type": "object",
+  "properties": {
+    "source": {
+      "const": "socialdev"
+    },
+    "event_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 48,
+      "pattern": "^[a-zA-Z0-9_-]+$"
+    },
+    "profile_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 48,
+      "pattern": "^[a-zA-Z0-9_-]+$"
+    },
+    "occurred_at": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4102444800
+    },
+    "v": {
+      "const": 2
+    },
+    "metric": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "const": "profile_view"
+        },
+        "delta": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        }
+      },
+      "required": [
+        "name",
+        "delta"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "source",
+    "event_id",
+    "profile_id",
+    "occurred_at",
+    "v",
+    "metric"
+  ],
+  "additionalProperties": false
+}

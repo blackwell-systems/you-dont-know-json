@@ -1,0 +1,15 @@
+version: 1
+server:
+  port: 8080
+  timeout_ms: 1000
+worker:
+  concurrency: 4
+  max_pending: 8
+  queues:
+    - profiles
+    - exports
+log:
+  level: info
+  note: local development
+security:
+  credential_ref: "secret:profiles-dev"
