@@ -239,42 +239,58 @@ class Store(unittest.TestCase):
         self.assertEqual(self.db.execute("SELECT sent FROM outbox").fetchone(),(0,))
 
 
-class DurableRecovery(unittest.TestCase):
-    def killed(self, stage):
-        with tempfile.TemporaryDirectory() as tmp:
-            source=Path(tmp)/"input.jsonl"
-            target=Path(tmp)/"sink.sqlite"
-            raw=packed(event("a",views=2),event("b",views=3))
-            source.write_bytes(raw)
-            script="""import os,sys
+# tag::stopped-child[]
+CHILD = """
+import os, sys
 from pipeline_store import import_path
+
 def fault(stage):
-    if stage == sys.argv[3]: os._exit(77)
-import_path(sys.argv[1],sys.argv[2],'file',fault)
+    if stage == sys.argv[3]:
+        os._exit(77)
+
+import_path(sys.argv[1], sys.argv[2], "file", fault)
 """
-            result=subprocess.run([sys.executable,"-B","-c",script,
-                                   str(source),str(target),stage],
-                                  cwd=Path(__file__).parent,timeout=10)
-            self.assertEqual(result.returncode,77)
-            db=connect(target)
+# end::stopped-child[]
+
+
+class DurableRecovery(unittest.TestCase):
+    # tag::stopped-import[]
+    def stop_and_resume(self, stage):
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / "input.jsonl"
+            target = Path(folder) / "views.sqlite"
+            source.write_bytes(packed(event("a", views=2),
+                                      event("b", views=3)))
+            child = subprocess.run(
+                [sys.executable, "-B", "-c", CHILD,
+                 str(source), str(target), stage],
+                cwd=Path(__file__).parent, timeout=10)
+            self.assertEqual(child.returncode, 77)
+
+            db = connect(target)
             self.addCleanup(db.close)
-            before=report(db,"file")
-            self.assertEqual(before["handled"],int(stage=="after-commit"))
-            with source.open("rb") as inp:
-                self.assertEqual(ingest(db,"file",inp),2-before["handled"])
-            self.assertEqual(db.execute("SELECT sum(views) FROM windows").fetchone(),(5,))
-            self.assertEqual(db.execute("SELECT count(*) FROM inbox").fetchone(),(2,))
-            self.assertTrue(report(db,"file")["complete"])
+            saved = report(db, "file")["handled"]
+            self.assertEqual(saved, 1 if stage == "after-commit" else 0)
+            total = "SELECT coalesce(sum(views), 0) FROM windows"
+            self.assertEqual(db.execute(total).fetchone(), (2 * saved,))
+
+            with source.open("rb") as lines:
+                self.assertEqual(ingest(db, "file", lines), 2 - saved)
+            self.assertEqual(db.execute(total).fetchone(), (5,))
+            # end::stopped-import[]
+            self.assertEqual(
+                db.execute("SELECT count(*) FROM inbox").fetchone(), (2,))
+            self.assertTrue(report(db, "file")["complete"])
             db.close()
 
     def test_process_death_after_effect(self):
-        self.killed("after-effect")
+        self.stop_and_resume("after-effect")
 
     def test_process_death_before_commit(self):
-        self.killed("before-commit")
+        self.stop_and_resume("before-commit")
 
     def test_process_death_after_commit(self):
-        self.killed("after-commit")
+        self.stop_and_resume("after-commit")
 
     def test_concurrent_duplicate_across_exports(self):
         with tempfile.TemporaryDirectory() as tmp:

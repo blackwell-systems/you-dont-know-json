@@ -25,13 +25,13 @@ Most show one decision from the book in a small program, and leave out what a pr
 | 4 | `storage_sqlite.py`, `storage_postgres.sql`, `storage_mongodb.js`, `bson_layout.py` |
 | 5 | `wire_formats.py`, `wire_generated_checks.py`, `wire_profile.proto` |
 | 6 | `rpc_protocol.py`, `rpc_client.py`, `rpc_transports.py` |
-| 7 | `jsonl_records.py`, `jsonl_window.py`, `jsonl_checkpoint.py`, `jsonl_stream.mjs` |
-| 8 | `security_tokens.py`, `security_refresh.py`, `security_admission.py` |
+| 7 | `jsonl_simple.py`, `jsonl_records.py`, `jsonl_window.py`, `jsonl_checkpoint.py`, `jsonl_stream.mjs` |
+| 8 | `security_tokens.py`, `security_refresh.py`, `security_admission.py`, `webhook_signature.py` |
 | 9 | `architecture_audit.py`, `xml_contracts.py` |
 | 10 | `config_formats.py`, `config_lifecycle.py` |
 | 11 | `api_server.py`, `api_state.py`, `api_pages.py`, `api_negotiation.py` |
 | 12 | `pipeline_store.py`, `pipeline_event.py`, `pipeline_time.py`, `pipeline_extract.py` |
-| 13 | `testing_contract.py`, `test_testing_chapter.py` |
+| 13 | `testing_contract.py`, `test_testing_chapter.py`, `test_http_api.py`, `test_pipeline.py` |
 | 14 | `future_evolution.py` |
 | Appendix A | `reference_rules.py` |
 

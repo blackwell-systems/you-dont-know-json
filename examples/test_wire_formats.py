@@ -1,6 +1,7 @@
 import gzip
 import io
 import json
+import struct
 import unittest
 
 import msgpack
@@ -177,6 +178,17 @@ class WireTests(unittest.TestCase):
         self.assertEqual(PROTO_PROFILE,
                          b"\x0a\x06user-a\x12\x05alice\x18\x01")
         self.assertEqual(b"\x08" + uint_varint(300), b"\x08\xac\x02")
+
+    def test_sensor_reading_sizes(self):
+        text = b'{"t":22.5,"h":65,"ts":1705329600}'
+        fixed = bytes.fromhex(
+            "a3 61 68 18 41 61 74 f9 4d a0 62 74 73 1a 65 a5 43 c0")
+        self.assertEqual((len(text), len(fixed)), (33, 18))
+        built = (b"\xa3\x61h\x18\x41\x61t\xf9" + struct.pack(">e", 22.5)
+                 + b"\x62ts\x1a" + struct.pack(">I", 1705329600))
+        self.assertEqual(built, fixed)
+        # A 64-bit float takes six bytes more than a 16-bit one.
+        self.assertEqual(len(fixed) + 8 - 2, 24)
 
     def test_fixed_cbor_header_and_size(self):
         self.assertEqual(CBOR_PROFILE,

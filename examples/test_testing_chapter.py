@@ -3,6 +3,7 @@ from copy import deepcopy
 import io
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import unittest
 
@@ -200,6 +201,7 @@ class ConsumerContract(unittest.TestCase):
                             body, "user-a")
 
 
+@unittest.skipUnless(shutil.which("node"), "Node.js required")
 class Differential(unittest.TestCase):
     @staticmethod
     def node(raw):

@@ -152,7 +152,7 @@ class IntegrationAudit(unittest.TestCase):
     def test_authentic_but_unauthorized(self):
         for token in (self.token(scope="profile:read"),
                       self.token(subject="user-b")):
-            self.assertEqual(self.request(token)["error"]["code"], -32001)
+            self.assertEqual(self.request(token)["error"]["code"], 2001)
         self.assertEqual(self.service.revision, 0)
 
     def test_valid_json_disallowed_write_shape(self):
@@ -172,12 +172,12 @@ class IntegrationAudit(unittest.TestCase):
         token = self.token()
         self.request(token)
         reply = self.request(token, b'{"bio":"Different"}')
-        self.assertEqual(reply["error"]["code"], -32003)
+        self.assertEqual(reply["error"]["code"], 2003)
         self.assertEqual(self.service.bio, "Hello")
 
     def test_revision_conflict_independent_of_authentication(self):
         token = self.token()
         self.request(token)
         reply = self.request(token, op="next")
-        self.assertEqual(reply["error"]["code"], -32002)
+        self.assertEqual(reply["error"]["code"], 2002)
         self.assertEqual(self.service.revision, 1)

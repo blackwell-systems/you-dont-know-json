@@ -5,7 +5,8 @@ import sqlite3
 PROFILES = [
     ("user-a", "alice", None, {"bio": None, "skills": ["Go"]}),
     ("user-b", "bob", None, {"skills": ["Python"]}),
-    ("user-c", "carol", "secret@example.org", {"bio": "Hi"}),
+    ("user-c", "carol", "secret@example.org",
+     {"bio": "Hi", "skills": ["Go", "Python"]}),
 ]
 
 

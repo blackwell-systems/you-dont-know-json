@@ -223,7 +223,7 @@ class SocialDev:
                expected_revision, operation_key):
         self.check_id(user_id)
         if actor != user_id:
-            raise RPCError(-32001, "Forbidden")
+            raise RPCError(2001, "Forbidden")
         if bio is not None and (
                 not isinstance(bio, str) or len(bio) > 160):
             raise RPCError(-32602, "Invalid bio")
@@ -244,10 +244,10 @@ class SocialDev:
             if scope in self.operations:
                 old_intent, old_result = self.operations[scope]
                 if old_intent != intent:
-                    raise RPCError(-32003, "Operation key conflict")
+                    raise RPCError(2003, "Operation key conflict")
                 return dict(old_result)
             if self.revision != expected_revision:
-                raise RPCError(-32002, "Revision conflict")
+                raise RPCError(2002, "Revision conflict")
             self.bio = bio
             self.revision += 1
             result = {"id": user_id, "revision": self.revision}

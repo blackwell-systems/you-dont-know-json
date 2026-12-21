@@ -148,7 +148,7 @@ class API:
 
     def write(self, headers, user, method, raw):
         principal = self.authority(headers, user, "profile:write")
-        media = header(headers, "Content-Type")
+        media = (header(headers, "Content-Type") or "").lower()
         permitted = (JSON,) if method == "PUT" else PATCH_TYPES
         if media not in permitted or header(headers, "Content-Encoding") not in (
                 None, "identity"):

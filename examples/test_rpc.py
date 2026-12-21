@@ -160,11 +160,11 @@ class ServerTests(unittest.TestCase):
     def test_auth(self):
         other = self.service.dispatcher("user-b")
         reply = decode(other.handle(encode(update(id="a"))))
-        self.assertEqual(reply["error"]["code"], -32001)
+        self.assertEqual(reply["error"]["code"], 2001)
         self.assertIsNone(self.service.bio)
 
     def test_revision(self):
-        self.assert_code(update(revision=8, id="a"), -32002)
+        self.assert_code(update(revision=8, id="a"), 2002)
         self.assertIsNone(self.service.bio)
 
     def test_validation(self):
@@ -208,19 +208,19 @@ class ServerTests(unittest.TestCase):
             replies = list(pool.map(attempt, ["one", "two"]))
         self.assertEqual(sum("result" in r for r in replies), 1)
         self.assertEqual([r["error"]["code"] for r in replies
-                          if "error" in r], [-32002])
+                          if "error" in r], [2002])
         self.assertEqual(self.service.revision, 1)
 
     def test_key_conflict(self):
         self.run_rpc(update(id="a"))
-        self.assert_code(update(bio="Different", id="b"), -32003)
+        self.assert_code(update(bio="Different", id="b"), 2003)
         self.assertEqual(self.service.bio, "Hello")
 
     def test_batch_not_transaction(self):
         replies = self.run_rpc([update(id="a"), update(
             key="other", revision=0, id="b")])
         self.assertIn("result", replies[0])
-        self.assertEqual(replies[1]["error"]["code"], -32002)
+        self.assertEqual(replies[1]["error"]["code"], 2002)
         self.assertEqual(self.service.revision, 1)
 
 

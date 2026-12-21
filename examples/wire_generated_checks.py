@@ -19,6 +19,7 @@ from wire_profile_pb2 import ProfileV1, ProfileV2, BiographyUpdate
 def cbor_round_trip(value):
     data = cbor2.dumps(value)
     stream = io.BytesIO(data)
+    # A decoder that reads ahead would hide trailing bytes.
     result = cbor2.CBORDecoder(stream).decode()
     if stream.read(1):
         raise ValueError("extra bytes after CBOR item")

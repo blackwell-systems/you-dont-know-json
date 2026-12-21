@@ -5,6 +5,7 @@ from pathlib import Path
 import shutil
 import sqlite3
 import subprocess
+import sys
 import tempfile
 import threading
 import unittest
@@ -346,6 +347,12 @@ class ComparisonTests(unittest.TestCase):
         self.assertEqual([r.value for r in rows],
                          [{"id": p["id"], "verified": p["verified"]}
                           for p in profiles(10)])
+
+    def test_ordinary_loop(self):
+        folder = Path(__file__).parent
+        r = subprocess.run([sys.executable, "-B", "jsonl_simple.py"],
+                           cwd=folder, capture_output=True, check=True)
+        self.assertEqual(r.stdout.split(), [b"3"])
 
     @unittest.skipUnless(shutil.which("jq"), "jq required")
     def test_jq_fixed_status_summary(self):

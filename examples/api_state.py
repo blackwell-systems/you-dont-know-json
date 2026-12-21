@@ -116,7 +116,7 @@ class Accounts:
                                "bio": None, "revision": 0, "order": order,
                                "email": f"{name}@example.test"}
             for letter, name, order in [("a", "alice", 10), ("b", "bob", 20),
-                                         ("c", "cara", 20), ("d", "dan", 30)]
+                                         ("c", "carol", 20), ("d", "dan", 30)]
         }
 
     def row(self, user):
@@ -166,8 +166,7 @@ class TokenBuckets:
         with self.lock:
             tokens, last = self.buckets.get(
                 partition, (self.capacity, now))
-            if now < last:
-                raise ValueError("clock regressed")
+            now = max(now, last)
             tokens = min(self.capacity,
                          tokens + (now - last) * self.rate)
             if tokens < 1:

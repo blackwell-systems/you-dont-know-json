@@ -14,7 +14,7 @@ from pipeline_event import normalize, Rejected, effect_bytes
 def connect(path):
     db = sqlite3.connect(path, timeout=5)
     db.execute("PRAGMA foreign_keys=ON")
-    db.execute("PRAGMA synchronous=FULL")
+    db.execute("PRAGMA synchronous=EXTRA")
     db.execute("PRAGMA journal_mode=DELETE")
     db.executescript("""
        CREATE TABLE IF NOT EXISTS sources (

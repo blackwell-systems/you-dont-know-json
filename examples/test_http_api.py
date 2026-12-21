@@ -1,18 +1,20 @@
 import gzip
 import json
+import shutil
 import subprocess
 import threading
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from http.client import HTTPConnection
 
+import jwt
 from cryptography.hazmat.primitives.asymmetric import rsa
 
 from api_negotiation import choose_media, choose_coding, HeaderError, MSGPACK
 from api_pages import keyset, offset_page, sort_key
 from api_server import API, loopback
 from api_state import Accounts, TokenBuckets
-from security_tokens import Verifier, mint
+from security_tokens import TYPE, Verifier, claims_for, mint
 from wire_formats import unpack
 
 PUBLIC = "/v1/users/user-a"
@@ -80,6 +82,12 @@ class PagingAndQuota(unittest.TestCase):
         self.assertEqual(b.admit("a", 1), 1)
         self.assertEqual(b.admit("a", 2), 0)
         self.assertEqual([b.admit("a", 100) for _ in range(3)], [0, 0, 2])
+
+    def test_bucket_accepts_late_arrival(self):
+        b = TokenBuckets(2, 1)
+        self.assertEqual(b.admit("a", 5), 0)
+        self.assertEqual(b.admit("a", 4), 0)
+        self.assertEqual(b.admit("a", 5), 1)
 
     def test_bucket_concurrency(self):
         b = TokenBuckets(3, 1)
@@ -245,6 +253,20 @@ class LoopbackHTTP(unittest.TestCase):
         self.assertEqual(json.loads(self.req("GET",PUBLIC)[2])["bio"],"new")
         self.assertEqual(self.api.accounts.row("user-a")["revision"],1)
 
+    # tag::unsigned-token[]
+    def test_unsigned_token_changes_nothing(self):
+        tag = self.tag()
+        before = dict(self.api.accounts.row("user-a"))
+        claims = claims_for("user-a", "profile:read profile:write")
+        forged = jwt.encode(claims, None, algorithm="none",
+                            headers={"kid": "demo", "typ": TYPE})
+
+        response = self.write(tag=tag, token=forged)
+
+        self.assert_problem(response, 401, "unauthenticated")
+        self.assertEqual(self.api.accounts.row("user-a"), before)
+    # end::unsigned-token[]
+
     def test_representation_tag_not_edit_tag(self):
         h = self.req("GET",PUBLIC)[1]
         self.assert_problem(self.write(tag=h["ETag"]),412,"stale")
@@ -257,6 +279,10 @@ class LoopbackHTTP(unittest.TestCase):
         self.assertEqual(self.write(tag=self.tag(),body=b'{"bio":null}')[0],204)
         self.assertNotEqual(self.tag(),t0)
         self.assert_problem(self.write(tag=t0),412,"stale")
+
+    def test_media_type_case_is_ignored(self):
+        self.assertEqual(self.write(tag=self.tag(),
+                                    media="Application/JSON")[0], 204)
 
     def test_bad_media_and_compressed_request(self):
         tag = self.tag()
@@ -318,15 +344,24 @@ class LoopbackHTTP(unittest.TestCase):
                                     "application/merge-patch+json")[0],204)
         self.assertEqual(self.tag(),tag)
 
-    def test_concurrent_same_precondition_one_commit(self):
+    # tag::same-version[]
+    def test_two_edits_from_one_version(self):
         tag = self.tag()
-        barrier = threading.Barrier(2)
-        def attempt(value):
-            barrier.wait()
-            return self.write(body=json.dumps({"bio":value}).encode(), tag=tag)[0]
+        start = threading.Barrier(2)
+
+        def attempt(text):
+            body = json.dumps({"bio": text}).encode()
+            start.wait()
+            return self.write(body=body, tag=tag)[0]
+
         with ThreadPoolExecutor(max_workers=2) as pool:
-            self.assertEqual(sorted(pool.map(attempt, ["one","two"])),[204,412])
-        self.assertEqual(self.api.accounts.row("user-a")["revision"],1)
+            statuses = list(pool.map(attempt, ["one", "two"]))
+
+        self.assertEqual(sorted(statuses), [204, 412])
+        winner = ["one", "two"][statuses.index(204)]
+        account = self.api.accounts.row("user-a")
+        self.assertEqual((account["bio"], account["revision"]), (winner, 1))
+    # end::same-version[]
 
     def test_real_page_traversal_tie_break(self):
         s,h,b = self.req("GET","/v1/users?limit=2")
@@ -359,6 +394,7 @@ class LoopbackHTTP(unittest.TestCase):
         self.now = 2
         self.assertEqual(self.write(tag=self.tag(),body=b'{"bio":"again"}')[0],204)
 
+    @unittest.skipUnless(shutil.which("node"), "Node.js required")
     def test_node_independent_client(self):
         script = """
 const r = await fetch(process.argv[1]);

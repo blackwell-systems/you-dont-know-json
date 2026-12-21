@@ -26,7 +26,8 @@ class StorageTests(unittest.TestCase):
             " WHERE id='user-c'"
         )
         self.assertEqual(public_profile(self.db, "user-c"),
-                         {"id": "user-c", "username": "carol", "bio": "Hi"})
+                         {"id": "user-c", "username": "carol", "bio": "Hi",
+                          "skills": ["Go", "Python"]})
 
     def test_projection_preserves_presence(self):
         self.assertIsNone(public_profile(self.db, "user-a")["bio"])

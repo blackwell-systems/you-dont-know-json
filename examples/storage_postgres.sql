@@ -44,6 +44,8 @@ CREATE INDEX accounts_skills_gin
     ON accounts USING gin((profile->'skills'));
 CREATE INDEX accounts_bio_btree ON accounts((profile->>'bio'));
 CREATE INDEX accounts_created ON accounts(created_at);
+CREATE INDEX accounts_with_bio ON accounts(id)
+    WHERE profile ? 'bio';
 -- end::indexes[]
 
 -- tag::queries[]

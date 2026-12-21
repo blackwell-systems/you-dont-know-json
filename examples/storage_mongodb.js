@@ -89,6 +89,8 @@ try {
         "revision conflict");
   check(collection.findOne({ _id: "user-a" }).bio === "New",
         "stale write");
+  check(ids({ username: { $ne: null } }) === "user-a,user-b,user-c",
+        "operator in place of a string");
   let rejected = false;
   try {
     collection.updateOne({ _id: "user-a" }, { $set: { bio: 3 } });

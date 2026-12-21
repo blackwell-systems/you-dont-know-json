@@ -102,7 +102,8 @@ def parse_config(kind, body):
         if type(value) is not dict:
             raise ConfigError("root must be an object")
         check_tree(value)
-    except (ValueError, TypeError, RecursionError, yaml.YAMLError):
+    except (ValueError, TypeError, IndexError,
+            RecursionError, yaml.YAMLError):
         raise ConfigError("configuration source rejected") from None
     return value
 # end::parse-config[]

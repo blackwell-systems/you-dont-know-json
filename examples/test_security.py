@@ -12,8 +12,38 @@ from rpc_protocol import SocialDev
 from security_admission import admit_bio, display_bio, new_database, store_bio
 from security_refresh import RefreshFamily, RejectedRefresh
 from security_representation import aad_roundtrip, sorted_python
+from webhook_signature import receive, sign
 from security_tokens import (AUDIENCE, ISSUER, TYPE, InvalidToken,
                              Verifier, claims_for, mint, secured_dispatcher)
+
+
+class WebhookTests(unittest.TestCase):
+    KEY = b"shared-secret-for-this-test"
+    BODY = b'{"delivery": "d-1", "event": "profile"}'
+
+    def test_original_bytes(self):
+        tag = sign(self.KEY, 1000, self.BODY)
+        self.assertEqual(
+            receive(self.KEY, 1000, self.BODY, tag, now=1100)["delivery"],
+            "d-1")
+
+    def test_serialized_again(self):
+        tag = sign(self.KEY, 1000, self.BODY)
+        again = json.dumps(json.loads(self.BODY),
+                           separators=(",", ":")).encode()
+        with self.assertRaisesRegex(ValueError, "signature"):
+            receive(self.KEY, 1000, again, tag, now=1100)
+
+    def test_signature_that_is_not_ascii(self):
+        with self.assertRaisesRegex(ValueError, "signature"):
+            receive(self.KEY, 1000, self.BODY, "\u00e9", now=1100)
+
+    def test_old_and_changed_timestamp(self):
+        tag = sign(self.KEY, 1000, self.BODY)
+        with self.assertRaisesRegex(ValueError, "timestamp"):
+            receive(self.KEY, 1000, self.BODY, tag, now=1301)
+        with self.assertRaisesRegex(ValueError, "signature"):
+            receive(self.KEY, 1300, self.BODY, tag, now=1301)
 
 
 class TokenTests(unittest.TestCase):
@@ -54,6 +84,12 @@ class TokenTests(unittest.TestCase):
 
     def test_other_algorithm(self):
         token = jwt.encode(claims_for(), b"a" * 32, algorithm="HS256",
+                           headers={"kid": "current", "typ": TYPE})
+        with self.assertRaises(InvalidToken):
+            self.verifier.verify(token)
+
+    def test_none_algorithm(self):
+        token = jwt.encode(claims_for(), None, algorithm="none",
                            headers={"kid": "current", "typ": TYPE})
         with self.assertRaises(InvalidToken):
             self.verifier.verify(token)
@@ -177,13 +213,13 @@ class TokenTests(unittest.TestCase):
     def test_read_only(self):
         p = self.verifier.verify(self.sign())
         result, service = self.invoke_update(p)
-        self.assertEqual(result["error"]["code"], -32001)
+        self.assertEqual(result["error"]["code"], 2001)
         self.assertIsNone(service.bio)
 
     def test_other_subject(self):
         p = self.verifier.verify(self.sign(claims_for("user-b", "profile:write")))
         result, service = self.invoke_update(p)
-        self.assertEqual(result["error"]["code"], -32001)
+        self.assertEqual(result["error"]["code"], 2001)
         self.assertIsNone(service.bio)
 
     def test_no_caller_actor(self):

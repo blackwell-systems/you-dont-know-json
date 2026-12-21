@@ -61,6 +61,11 @@ class ConfigFormats(unittest.TestCase):
         self.assertEqual(parse_config("hjson", b"{a:true\nb:3\nc:null\n}"),
                          {"a": True, "b": 3, "c": None})
 
+    def test_hjson_unterminated_comment_is_one_rejection(self):
+        for source in (b"{/*", b"a: 1\n/* x"):
+            with self.subTest(source), self.assertRaises(ConfigError):
+                parse_config("hjson", source)
+
     def test_hjson_multiline(self):
         value = parse_config("hjson", b"{n:'''\n  one\n  two\n  '''\n}")
         self.assertEqual(value, {"n": "one\ntwo"})

@@ -157,13 +157,13 @@ def mint(private_key, kid, subject, scope):
 def secured_dispatcher(service, principal):
     def read(user_id):
         if "profile:read" not in principal.scopes:
-            raise RPCError(-32001, "Forbidden")
+            raise RPCError(2001, "Forbidden")
         return service.get(user_id)
 
     def update(user_id, bio, expected_revision, operation_key):
         if ("profile:write" not in principal.scopes
                 or principal.subject != user_id):
-            raise RPCError(-32001, "Forbidden")
+            raise RPCError(2001, "Forbidden")
         return service.update(principal.subject, user_id, bio,
                               expected_revision, operation_key)
 
