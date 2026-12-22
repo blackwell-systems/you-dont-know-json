@@ -6,7 +6,7 @@ Example code for the book *You Don't Know JSON* by Dayna Blackwell.
 
 | Directory | Edition |
 | --- | --- |
-| [`examples/`](examples) | Second edition, in preparation |
+| [`examples/`](examples) | Second edition |
 | [`first-edition/`](first-edition) | First edition, kept as it was published |
 
 If your book names a directory such as `chapter-03-json-schema`, you have the first edition.
