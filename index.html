@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>You Don't Know JSON, Second Edition, by Dayna Blackwell</title>
+<meta name="description" content="One valid JSON document, three programs, three answers. Try it, then read the book about everything JSON leaves for you to decide.">
+<link rel="canonical" href="https://blackwell-systems.github.io/you-dont-know-json/">
+<meta property="og:type" content="book">
+<meta property="og:title" content="You Don't Know JSON">
+<meta property="og:description" content="What does this document say the amount is? Three programs give three answers.">
+<meta property="og:url" content="https://blackwell-systems.github.io/you-dont-know-json/">
+<meta property="og:image" content="https://blackwell-systems.github.io/you-dont-know-json/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0f45cf">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Book","name":"You Don't Know JSON","bookEdition":"Second Edition","author":{"@type":"Person","name":"Dayna Blackwell"},"numberOfPages":588,"bookFormat":"https://schema.org/EBook","inLanguage":"en","image":"https://blackwell-systems.github.io/you-dont-know-json/img/cover.webp","offers":{"@type":"Offer","price":"29.00","priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://blackwellsystems.gumroad.com/l/you-dont-know-json"}}
+</script>
+</head>
+<body>
+<a class="skip" href="#lab">Skip to the demo</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="brace" viewBox="0 0 360 1000"><path d="M360 0C170 0 105 55 105 200V340C105 440 75 485 0 500 75 515 105 560 105 660V800C105 945 170 1000 360 1000V915C270 915 250 885 250 790V645C250 560 215 520 140 500 215 480 250 440 250 355V210C250 115 270 85 360 85Z"/></symbol></svg>
+
+<header class="bar">
+  <a class="brand" href="#top" aria-label="Second Edition, back to the top"><svg viewBox="0 0 1000 1000" aria-hidden="true"><use href="#brace" x="60" width="360" height="1000"/><circle cx="500" cy="500" r="82"/><use href="#brace" x="60" width="360" height="1000" transform="translate(1000) scale(-1 1)"/></svg><span>Second Edition</span></a>
+  <nav aria-label="On this page"><a href="#lab">Try it</a><a href="#themes">Five themes</a><a href="#chapters">Chapters</a><a class="pill" href="#get">Get the book</a></nav>
+</header>
+
+<main id="top">
+<section class="hero" aria-labelledby="title">
+  <div class="tunnel" aria-hidden="true"></div>
+  <div class="inside">
+    <h1 id="title">You Don’t Know <b>JSON</b></h1>
+    <p class="doc"><code>{"order":"A-1042",<i>"amount":10</i>,<em>"amount":1000</em>}</code></p>
+    <div class="quiz">
+      <p id="ask">This is valid JSON. What is the amount?</p>
+      <div class="answers" role="group" aria-labelledby="ask">
+        <button type="button" data-a="ten">10</button><button type="button" data-a="thousand">1000</button><button type="button" data-a="error">It’s an error</button>
+      </div>
+      <p class="reveal" role="status"><span class="nojs">SQLite says 10. Python says 1000. Go’s newer package refuses the text. All three follow the rules.</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="lab" id="lab" aria-labelledby="lab-title">
+  <div class="wrap">
+    <h2 id="lab-title">Five small documents. Pick a fight.</h2>
+    <p class="lead">Choose one, or edit the text. JavaScript runs live in your browser. The Python and SQLite answers were recorded from the real programs.</p>
+    <div class="cases" role="group" aria-label="Choose a document"></div>
+    <div class="bench">
+      <label class="editor"><span>The document</span><textarea id="text" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off">{"order":"A-1042","amount":10,"amount":1000}</textarea></label>
+      <div class="readers" aria-live="polite">
+        <article data-r="js"><h3>JavaScript</h3><p class="how">Live, in this browser</p><p class="value">1000</p><p class="back"></p></article>
+        <article data-r="py"><h3>Python</h3><p class="how">Recorded, 3.12.9</p><p class="value">1000</p><p class="back"></p></article>
+        <article data-r="sq"><h3>SQLite</h3><p class="how">Recorded, 3.47.1</p><p class="value">10</p><p class="back"></p></article>
+      </div>
+    </div>
+    <p class="why"></p>
+  </div>
+</section>
+
+<section class="pitch" aria-labelledby="pitch-title">
+  <svg class="big" viewBox="0 0 360 1000" aria-hidden="true"><use href="#brace"/></svg>
+  <div class="wrap">
+    <h2 id="pitch-title">JSON takes an afternoon to learn. What it leaves out takes years.</h2>
+    <p>No dates. No comments. No schema language. No signatures. No rule for a repeated name. Other people supplied those parts later, and nothing in a JSON document tells you which ones you are missing.</p>
+    <p>This book is the map. It follows one small system from its first document through validation, storage, APIs, streams, security and data pipelines, and asks the same thing at every step: <strong>what is guaranteed here, and what did you only assume?</strong></p>
+  </div>
+</section>
+
+<section class="themes" id="themes" data-theme="tokyo-night" aria-labelledby="themes-title">
+  <div class="wrap">
+    <div class="say">
+      <h2 id="themes-title">Read it in your editor’s colors.</h2>
+      <p>Five complete PDFs. Every page, listing and diagram is drawn for its theme, not just turned dark. There is an EPUB too.</p>
+      <div class="swatches" role="group" aria-label="Choose a theme">
+        <button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button><button type="button" data-t="tokyo-night" aria-pressed="true">Tokyo Night</button><button type="button" data-t="gruvbox-dark">Gruvbox Dark</button><button type="button" data-t="catppuccin-latte">Catppuccin Latte</button>
+      </div>
+    </div>
+    <div class="spread"><img class="left" src="img/tokyo-night-19.webp" width="825" height="1018" alt="Page 19 of the book: checking for repeated names while decoding, with a Python listing" loading="lazy"><img class="right" src="img/tokyo-night-147.webp" width="825" height="1018" alt="Page 147 of the book: Protocol Buffers field numbers, with a diagram of seventeen encoded bytes" loading="lazy"></div>
+  </div>
+</section>
+
+<section class="chapters" id="chapters" aria-labelledby="chapters-title">
+  <div class="wrap">
+    <h2 id="chapters-title">Fourteen chapters. Each one answers a question you’ve probably dodged.</h2>
+    <div class="parts">
+      <div><h3>Part I: The JSON Ecosystem</h3>
+      <ol>
+        <li><span>What did the parser throw away?</span>Why JSON Became a Boundary</li>
+        <li><span>Which reader breaks when you add a field?</span>Composing Systems Around JSON</li>
+        <li><span>Who checks that a document makes sense?</span>JSON Schema and the Art of Validation</li>
+        <li><span>Why is my JSON index being ignored?</span>Persisting and Querying JSON</li>
+        <li><span>When is a binary format worth it?</span>Choosing a Wire Representation</li>
+        <li><span>What if the reply never comes?</span>JSON-RPC and Remote Operation Contracts</li>
+        <li><span>How do you resume a half-read file?</span>JSON Lines and Bounded Record Streams</li>
+        <li><span>Would your code accept a forged token?</span>Security at the Boundaries</li>
+        <li><span>What did we rebuild after leaving XML?</span>Lessons from the JSON Revolution</li>
+      </ol></div>
+      <div><h3>Part II: Building with JSON</h3>
+      <ol start="10">
+        <li><span>Why did YAML turn Norway into false?</span>Human-Friendly Configuration</li>
+        <li><span>Who overwrote whose edit?</span>API Design with JSON</li>
+        <li><span>Was that event counted twice?</span>JSON in Data Pipelines</li>
+        <li><span>Can this test actually fail?</span>Testing JSON Systems</li>
+        <li><span>When should you use something else?</span>Beyond JSON: Choosing What Comes Next</li>
+      </ol>
+      <p class="tally"><span><b>588</b> pages</span> <span><b>118</b> diagrams</span> <span><b>339</b> listings</span></p>
+      <p class="langs">Working code in Python, JavaScript, Go and SQL, <a href="https://github.com/blackwell-systems/you-dont-know-json">free on GitHub</a>.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="get" id="get" aria-labelledby="get-title">
+  <div class="wrap">
+    <div class="book"><div class="turn"><img src="img/cover.webp" width="900" height="1110" alt="Cover of You Don't Know JSON, Second Edition: five pairs of nested curly braces around a black dot" loading="lazy"><i></i></div></div>
+    <div class="offer">
+      <h2 id="get-title">Now go and know JSON.</h2>
+      <p class="price"><span class="now">$29</span> <span class="deal" hidden>$24.65 with code <b>RELAUNCH15</b>, through January 6</span></p>
+      <p>Five themed PDFs and the EPUB.</p>
+      <p class="buttons"><a class="buy" href="https://blackwellsystems.gumroad.com/l/you-dont-know-json">Get the book on Gumroad</a></p>
+      <p class="free">Read the introduction and chapter 1 free: <a href="sample/you-dont-know-json-sample.pdf">PDF</a> or <a href="sample/you-dont-know-json-sample.epub" download>EPUB</a></p>
+      <p class="old">Bought the first edition on Leanpub? The second is yours for free in <a href="https://leanpub.com/you-dont-know-json">your library there</a>.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap"><p>By Dayna Blackwell, who also wrote <a href="https://blackwellsystems.gumroad.com/l/go-agents">Building AI Agents in Go</a> and <a href="https://blackwellsystems.gumroad.com/l/go-standard-library">The Go Standard Library</a>.</p><p>© 2026 Dayna Blackwell. <a href="https://github.com/blackwell-systems/you-dont-know-json/issues">Report a mistake</a></p></div></footer>
+<script src="app.js"></script>
+</body>
+</html>
