@@ -466,6 +466,7 @@ if (c.status !== 304 || (await c.text()) !== '') process.exit(2);
         self.assertEqual(self.write(tag=tag)[0], 204)
         self.assert_problem(self.write(tag=tag), 412, "stale")
         self.assert_problem(self.req("PUT", BIO, None, {**self.auth(), "Content-Length": "2049"}), 413, "size")
+        self.assert_problem(self.req("PUT", BIO, None, {**self.auth(), "Transfer-Encoding": "chunked"}), 411, "length")
         self.assert_problem(self.req("GET", BIO), 401, "unauthenticated")
         self.assert_problem(self.req("GET", PUBLIC), 404, "not-found")
         self.assert_problem(self.req("GET", BIO, headers={**self.auth(), "Accept": ";;"}), 400, "request")
@@ -474,6 +475,7 @@ if (c.status !== 304 || (await c.text()) !== '') process.exit(2);
     def test_javascript_pages(self):
         script = """
 import assert from "node:assert/strict";
+import {createServer} from "node:http";
 import {allProfiles} from "./page_client.mjs";
 const url = process.argv[1] + "/v1/users?limit=1", seen = [];
 for await (const {id} of allProfiles(url)) seen.push(id);
@@ -481,6 +483,14 @@ assert.deepEqual(seen, ["user-a", "user-b", "user-c", "user-d"]);
 await assert.rejects(async () => {
   for await (const _ of allProfiles(url, 2));
 }, /too many/);
+const elsewhere = createServer((_, response) => {
+  response.writeHead(302, {Location: url}).end();
+});
+await new Promise(ready => elsewhere.listen(0, "127.0.0.1", ready));
+await assert.rejects(
+  allProfiles(`http://127.0.0.1:${elsewhere.address().port}/`).next(), TypeError);
+elsewhere.closeAllConnections();
+elsewhere.close();
 globalThis.fetch = async () => Response.json({items: [], next: "https://evil.example.test/"});
 await assert.rejects(allProfiles(url).next(), /another server/);
 """

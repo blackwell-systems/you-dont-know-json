@@ -37,7 +37,8 @@ export class SocketClient {
   }
 
   #receive(data) {
-    const message = JSON.parse(data);
+    const message = readMessage(data);
+    if (message === null) return this.socket.close();
     if (Object.hasOwn(message, "method")) {
       return this.onNotification(message);
     }
@@ -52,3 +53,20 @@ export class SocketClient {
   }
 }
 // end::settle[]
+
+// tag::message[]
+function readMessage(data) {
+  let message;
+  try {
+    message = JSON.parse(data);
+  } catch {
+    return null;
+  }
+  if (message?.jsonrpc !== "2.0") return null;
+  if (Object.hasOwn(message, "method")) return message;
+  const failed = Object.hasOwn(message, "error");
+  if (failed === Object.hasOwn(message, "result")) return null;
+  return !failed || Number.isInteger(message.error?.code)
+    ? message : null;
+}
+// end::message[]

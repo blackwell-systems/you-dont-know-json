@@ -6,7 +6,7 @@ export async function* allProfiles(first, budget = 100) {
     if (budget-- === 0) {
       throw new Error("too many pages");
     }
-    const response = await fetch(url);
+    const response = await fetch(url, {redirect: "error"});
     if (!response.ok) {
       throw new Error(`unexpected status ${response.status}`);
     }

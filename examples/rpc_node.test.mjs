@@ -107,6 +107,7 @@ test("reversed and missing replies", async t => {
 
 class FakeSocket extends EventTarget {
   sent = [];
+  close() { this.dispatchEvent(new Event("close")); }
   send(text) { this.sent.push(JSON.parse(text)); }
   deliver(value) {
     this.dispatchEvent(new MessageEvent("message", {data: JSON.stringify(value)}));
@@ -130,4 +131,16 @@ test("socket replies in reverse order, then a loss", async () => {
   const open = client.call("open");
   socket.dispatchEvent(new Event("close"));
   await assert.rejects(open, /closed/);
+});
+
+test("a message that is not a proper reply ends the connection", async () => {
+  const bad = ["not json", "null", "[]", "{}", '{"jsonrpc":"2.0","id":"c1"}',
+               '{"jsonrpc":"2.0","id":"c1","result":1,"error":{"code":1}}',
+               '{"jsonrpc":"2.0","id":"c1","error":null}'];
+  for (const data of bad) {
+    const socket = new FakeSocket();
+    const call = new SocketClient(socket).call("one");
+    socket.dispatchEvent(new MessageEvent("message", {data}));
+    await assert.rejects(call, /closed/, data);
+  }
 });

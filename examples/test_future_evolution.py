@@ -25,6 +25,11 @@ class ArchiveMigration(unittest.TestCase):
         lines = "".join(json.dumps(e) + "\n" for e in events).encode()
         self.assertEqual(list(read_any(lines)), list(read_any(write_archive(events))))
 
+    def test_old_lines_are_decoded_strictly(self):
+        for line in (b'{"id":"e5","views":2,"views":9}', b'{"id":"e5","views":NaN}'):
+            with self.subTest(line=line), self.assertRaises(ValueError):
+                list(read_any(line + b"\n"))
+
     def test_faithful_copy_has_no_difference(self):
         self.assertEqual(list(compare([{"id": "e1", "views": 2}])), [])
 

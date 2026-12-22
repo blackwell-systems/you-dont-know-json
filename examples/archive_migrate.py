@@ -1,10 +1,10 @@
 """Move an event archive from JSON Lines to Avro, and compare."""
 from io import BytesIO
-import json
 
 from fastavro import reader, writer
 
 from future_evolution import AVRO_V1, AVRO_V2
+from jsonl_records import decode_payload
 from value_diff import differences
 
 # tag::lines[]
@@ -61,13 +61,13 @@ def read_any(data):
         yield from read_archive(data)[1]
         return
     for line in data.splitlines():
-        yield {**admit(json.loads(line)), "source": "socialdev"}
+        yield {**admit(decode_payload(line)), "source": "socialdev"}
 # end::mixed[]
 
 
 if __name__ == "__main__":
     # tag::run[]
-    events = [json.loads(line) for line in LINES]
+    events = [decode_payload(line.encode()) for line in LINES]
     schema, copies = read_archive(write_archive(events[:1]))
     print("schema in the file:", [f["name"] for f in schema["fields"]])
     print("read as version 2:", copies)

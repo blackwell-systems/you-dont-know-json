@@ -16,6 +16,8 @@ class Handler(BaseHTTPRequestHandler):
         if self.command == "GET":
             return self.server.api.read(self.headers, match[1], True)
         length = self.headers.get("Content-Length", "")
+        if not length:
+            raise ApiFault(411, "length", "Content length required.")
         if not re.fullmatch("[0-9]{1,4}", length) or int(length) > 2048:
             raise ApiFault(413, "size", "At most 2048 bytes.")
         return self.server.api.write(self.headers, match[1],

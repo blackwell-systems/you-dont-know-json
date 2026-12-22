@@ -30,7 +30,7 @@ Most show one decision from the book in a small program, and leave out what a pr
 | 9 | `architecture_audit.py`, `xml_contracts.py` |
 | 10 | `config_formats.py`, `config_lifecycle.py`, `config_migrate.py`, `yaml_two_ways.py`, `yaml_two_ways.mjs`, `merge_settings.mjs` |
 | 11 | `api_server.py`, `api_state.py`, `api_pages.py`, `api_negotiation.py`, `bio_server.py`, `bio_client.mjs`, `page_client.mjs`, `api_conversation.py` |
-| 12 | `pipeline_store.py`, `pipeline_event.py`, `pipeline_time.py`, `pipeline_extract.py`, `view_consumer.py`, `change_demo.py` |
+| 12 | `pipeline_demo.py`, `pipeline_store.py`, `pipeline_event.py`, `pipeline_time.py`, `pipeline_extract.py`, `view_consumer.py`, `change_demo.py` |
 | 13 | `test_event_versions.py`, `test_bad_events.py`, `contract_provider.py`, `contract_verify.py`, `profile_client.mjs`, `load_profile.js`, `views_test.go` |
 | 14 | `future_evolution.py`, `archive_migrate.py` |
 | Appendix A | `reference_rules.py` |

@@ -15,4 +15,7 @@ class Slow(Provider):
 
 if __name__ == "__main__":
     add_alice()
-    HTTPServer(("0.0.0.0", int(sys.argv[1])), Slow).serve_forever()
+    port, *address = sys.argv[1:]
+    # Another address is only for a load generator in a container.
+    HTTPServer((address[0] if address else "127.0.0.1", int(port)),
+               Slow).serve_forever()
