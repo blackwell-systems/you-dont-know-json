@@ -1,23 +1,15 @@
 "use strict";
-document.documentElement.classList.add("js");
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 const press = (group, chosen) => group.forEach(b => b.setAttribute("aria-pressed", b === chosen));
 
-// The cover's braces, from the inside out: tip, height, color.
 const tunnel = $(".tunnel");
-[[640, 640, "#fbeed6"], [880, 890, "#13264b"], [1204, 1190, "#f58112"], [1620, 1560, "#62a7c9"]].forEach(([x, h, c], i) => {
-  const pair = document.createElement("div");
-  pair.className = "pair";
-  pair.style = `--x:${x};--h:${h};--c:${c};--i:${i};--d:${i + 1}`;
-  const one = '<svg viewBox="0 0 360 1000"><use href="#brace"/></svg>';
-  pair.innerHTML = `<div>${one}${one}</div>`;
-  tunnel.append(pair);
-});
-
 const root = document.documentElement, turn = $(".turn");
+// The braces follow the pointer once they have opened.
+let open = !root.classList.contains("bloom");
+$(".bar").addEventListener("animationend", () => { open = true; });
 addEventListener("pointermove", e => {
-  if (still.matches || e.pointerType === "touch") return;
+  if (!open || still.matches || e.pointerType === "touch") return;
   const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
   tunnel.style.setProperty("--mx", (-x * 14).toFixed(2));
   tunnel.style.setProperty("--my", (-y * 14).toFixed(2));

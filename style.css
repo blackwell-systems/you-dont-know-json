@@ -21,16 +21,27 @@ code,textarea{font-family:var(--mono)}
 .bar .pill{background:var(--orange);color:var(--navy);padding:.45rem 1.1rem;border-radius:99px;font-weight:800}
 .bar .pill:hover{background:var(--cream);text-decoration:none}
 
-.hero{position:relative;min-height:100svh;display:grid;place-items:center;overflow:hidden;background:var(--blue);color:var(--cream)}
-.tunnel{position:absolute;left:50%;top:50%;width:0;height:0;--k:.066vw}
-.tunnel svg{position:absolute;overflow:visible;width:calc(var(--h)*.36*var(--k));height:calc(var(--h)*var(--k));top:calc(var(--h)*-.5*var(--k));fill:var(--c)}
-.pair{position:absolute;will-change:transform;transform:translate3d(calc(var(--mx,0)*var(--d)*1px),calc(var(--my,0)*var(--d)*1px),0) scale(calc(1 + var(--s,0)*var(--d)*.045))}
-.pair svg:first-child{left:calc(var(--x)*-1*var(--k))}
-.pair svg:last-child{right:calc(var(--x)*-1*var(--k));transform:scaleX(-1)}
-.pair>div{animation:open 1.3s var(--out) backwards;animation-delay:calc(var(--i)*90ms)}
-@keyframes open{from{transform:scale(.04);opacity:0}}
-.inside{position:relative;text-align:center;width:min(58vw,860px);padding:5rem 0 3rem;animation:rise .9s .35s var(--out) backwards}
+.hero{--k:.066vw;position:relative;min-height:100svh;display:grid;place-items:center;overflow:hidden;background:var(--blue);color:var(--cream)}
+.tunnel{position:absolute;left:50%;top:50%;width:0;height:0}
+.tunnel svg{position:absolute;overflow:visible;width:calc(var(--h)*.36*var(--k));height:calc(var(--h)*var(--k));top:calc(var(--h)*-.5*var(--k));left:calc(var(--x)*-1*var(--k));fill:var(--c);transform-origin:calc(var(--x)*var(--k)) 50%}
+.half{position:absolute}.half:last-child{transform:scaleX(-1)}
+.pair{position:absolute;transition:transform .35s var(--out);transform:translate3d(calc(var(--mx,0)*var(--d)*1px),calc(var(--my,0)*var(--d)*1px),0) scale(calc(1 + var(--s,0)*var(--d)*.045))}
+.flood{position:absolute;inset:0;background:var(--blue)}
+
+/* The opening: the cover's dot and closed braces, a squeeze, then the bloom. */
+.bloom .hero{--go:.95s;animation:paper 0s 2.2s forwards;background:var(--cream)}
+@keyframes paper{to{background:var(--blue)}}
+.bloom .flood{animation:dot .95s backwards,flood .85s var(--go) cubic-bezier(.5,0,.15,1) backwards}
+@keyframes dot{0%{clip-path:circle(0);background:#141414}28%{clip-path:circle(calc(17*var(--k)))}40%,58%{clip-path:circle(calc(14.3*var(--k)));background:#141414}100%{clip-path:circle(calc(9*var(--k)));background:#141414}}
+@keyframes flood{0%{clip-path:circle(calc(9*var(--k)));background:#141414}18%{background:var(--blue)}100%{clip-path:circle(75vmax)}}
+.bloom .tunnel svg{animation:closed .95s var(--out) backwards,petal 1.05s calc(var(--go) + var(--n)*35ms) cubic-bezier(.22,1.18,.32,1) backwards}
+@keyframes closed{0%{opacity:0;transform:scale(.02);fill:var(--c0)}45%,58%{opacity:1;transform:translateX(calc(var(--tx)*var(--k))) scale(var(--q));fill:var(--c0)}100%{transform:translateX(calc(var(--tx)*.82*var(--k))) scale(calc(var(--q)*.82));fill:var(--c0)}}
+@keyframes petal{0%{transform:translateX(calc(var(--tx)*.82*var(--k))) scale(calc(var(--q)*.82));fill:var(--c0)}30%{fill:var(--c)}}
+.bloom .inside{animation:grow .8s 1.2s cubic-bezier(.2,1.2,.3,1) backwards}
+@keyframes grow{from{opacity:0;transform:scale(.08)}}
+.bloom .bar{animation:fade .5s 1.7s backwards}@keyframes fade{from{opacity:0}}
 @keyframes rise{from{opacity:0;transform:scale(.86)}}
+.inside{position:relative;text-align:center;width:min(58vw,860px);padding:5rem 0 3rem}
 h1{font-size:clamp(1.7rem,4.5vw,4.4rem);line-height:1}
 h1 b{display:block;font-size:2.75em;font-weight:900;line-height:.86;letter-spacing:-.045em}
 .doc{margin:1.6rem 0 1.1rem;font-size:clamp(.72rem,1.35vw,1.2rem)}
@@ -121,12 +132,15 @@ textarea{display:block;width:100%;resize:vertical;background:none;border:0;color
 .old{margin-top:.6rem;font-size:1rem}
 footer{background:var(--navy);color:#b9c9e6;padding:2.4rem 0;font-size:1rem}footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem 2rem}
 
+@keyframes turn{from{rotate:0deg}}
 @media (max-width:860px){
   .pitch .big{opacity:.16;right:-34vw}
   .value.short{font-size:2.5rem}
   body{font-size:1.0625rem}
   .bar{padding:.7rem 1rem}.bar nav a:not(.pill){display:none}
-  .tunnel{--k:.6px;rotate:90deg}
+  .hero{--k:.6px}.tunnel{rotate:90deg}
+  /* On a phone the closed cover turns as it opens. */
+  .bloom .tunnel{animation:turn .9s .95s cubic-bezier(.3,0,.1,1) backwards}
   textarea{height:5.1em}
   .tally{display:grid;gap:.5rem}.tally span{display:block}
   .inside{width:min(88vw,460px);padding:4rem 0 2rem}

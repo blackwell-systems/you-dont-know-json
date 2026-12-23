@@ -15,7 +15,8 @@
 <meta name="theme-color" content="#0f45cf">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
+<script>document.documentElement.classList.add("js"); if (!location.hash && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("bloom")</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Book","name":"You Don't Know JSON","bookEdition":"Second Edition","author":{"@type":"Person","name":"Dayna Blackwell"},"numberOfPages":588,"bookFormat":"https://schema.org/EBook","inLanguage":"en","image":"https://blackwell-systems.github.io/you-dont-know-json/img/cover.webp","offers":{"@type":"Offer","price":"29.00","priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://blackwellsystems.gumroad.com/l/you-dont-know-json"}}
 </script>
@@ -31,7 +32,14 @@
 
 <main id="top">
 <section class="hero" aria-labelledby="title">
-  <div class="tunnel" aria-hidden="true"></div>
+  <div class="flood" aria-hidden="true"></div>
+  <div class="tunnel" aria-hidden="true">
+    <div class="pair" style="--x:640;--h:640;--c:#fbeed6;--c0:#bb3f2b;--q:0.1201;--tx:25.4;--d:1;--n:4"><i class="half"><svg viewBox="0 0 360 1000"><use href="#brace"/></svg></i><i class="half"><svg viewBox="0 0 360 1000"><use href="#brace"/></svg></i></div>
+    <div class="pair" style="--x:880;--h:890;--c:#13264b;--c0:#f58112;--q:0.1413;--tx:34.7;--d:2;--n:3"><i class="half"><svg viewBox="0 0 360 1000"><use href="#brace"/></svg></i><i class="half"><svg viewBox="0 0 360 1000"><use href="#brace"/></svg></i></div>
+    <div class="pair" style="--x:1204;--h:1190;--c:#f58112;--c0:#62a7c9;--q:0.1594;--tx:46.0;--d:3;--n:2"><i class="half"><svg viewBox="0 0 360 1000"><use href="#brace"/></svg></i><i class="half"><svg viewBox="0 0 360 1000"><use href="#brace"/></svg></i></div>
+    <div class="pair" style="--x:1620;--h:1560;--c:#62a7c9;--c0:#1d55ad;--q:0.1722;--tx:54.9;--d:4;--n:1"><i class="half"><svg viewBox="0 0 360 1000"><use href="#brace"/></svg></i><i class="half"><svg viewBox="0 0 360 1000"><use href="#brace"/></svg></i></div>
+    <div class="pair" style="--x:2150;--h:2040;--c:#fbeed6;--c0:#17305f;--q:0.1783;--tx:55.5;--d:5;--n:0"><i class="half"><svg viewBox="0 0 360 1000"><use href="#brace"/></svg></i><i class="half"><svg viewBox="0 0 360 1000"><use href="#brace"/></svg></i></div>
+  </div>
   <div class="inside">
     <h1 id="title">You Don’t Know <b>JSON</b></h1>
     <p class="doc"><code>{"order":"A-1042",<i>"amount":10</i>,<em>"amount":1000</em>}</code></p>
@@ -130,6 +138,6 @@
 </main>
 
 <footer><div class="wrap"><p>By Dayna Blackwell, who also wrote <a href="https://blackwellsystems.gumroad.com/l/go-agents">Building AI Agents in Go</a> and <a href="https://blackwellsystems.gumroad.com/l/go-standard-library">The Go Standard Library</a>.</p><p>© 2026 Dayna Blackwell. <a href="https://github.com/blackwell-systems/you-dont-know-json/issues">Report a mistake</a></p></div></footer>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
