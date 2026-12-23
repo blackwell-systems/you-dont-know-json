@@ -24,7 +24,7 @@ addEventListener("pointermove", e => {
 }, {passive: true});
 const bar = $(".bar");
 const scrolled = () => {
-  bar.classList.toggle("on", scrollY > innerHeight * .8);
+  bar.classList.toggle("on", scrollY > 30);
   if (!still.matches) tunnel.style.setProperty("--s", Math.min(scrollY / innerHeight, 1.2) * 9);
 };
 addEventListener("scroll", scrolled, {passive: true});
