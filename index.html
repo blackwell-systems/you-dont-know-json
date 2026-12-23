@@ -16,7 +16,8 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="img/cover-title.webp" as="image" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="preload" href="img/cover-author.webp" as="image">
+<link rel="stylesheet" href="style.css?v=14">
 <script>
 // A refresh starts again at the cover. Coming back from another page keeps the reader's place.
 {
@@ -54,7 +55,7 @@
     <div class="pair" style="--x:1620;--h:1560;--c:#62a7c9;--c0:#1d55ad;--r:658.9;--h0:790;--d:4;--n:1"><i class="half"><svg viewBox="0 0 360 1000"><use href="#brace"/></svg></i><i class="half"><svg viewBox="0 0 360 1000"><use href="#brace"/></svg></i></div>
     <div class="pair" style="--x:2150;--h:2040;--c:#fbeed6;--c0:#17305f;--r:964.4;--h0:1070;--d:5;--n:0"><i class="half"><svg viewBox="0 0 360 1000"><use href="#brace"/></svg></i><i class="half"><svg viewBox="0 0 360 1000"><use href="#brace"/></svg></i></div>
   </div>
-  <div class="jacket letters" aria-hidden="true"><img src="img/cover-title.webp" width="1500" height="640" alt=""><img src="img/cover-author.webp" width="1500" height="200" alt=""></div>
+  <div class="jacket letters" aria-hidden="true"><img class="know" style="--cut:inset(0.00% 0.00% 70.00% 0.00%)" src="img/cover-title.webp" width="1500" height="640" alt=""><img class="letter" style="--cut:inset(30.00% 74.20% 14.53% 0.00%);--x:17.6%;--l:0" src="img/cover-title.webp" width="1500" height="640" alt=""><img class="letter" style="--cut:inset(30.00% 55.87% 14.53% 25.80%);--x:35.1%;--l:1" src="img/cover-title.webp" width="1500" height="640" alt=""><img class="letter" style="--cut:inset(30.00% 32.13% 14.53% 44.13%);--x:55.6%;--l:2" src="img/cover-title.webp" width="1500" height="640" alt=""><img class="letter" style="--cut:inset(30.00% 0.00% 14.53% 67.87%);--x:78.3%;--l:3" src="img/cover-title.webp" width="1500" height="640" alt=""><img class="edition" style="--cut:inset(85.47% 0.00% 0.00% 0.00%)" src="img/cover-title.webp" width="1500" height="640" alt=""><img class="author" src="img/cover-author.webp" width="1500" height="200" alt=""></div>
   <script>
   // The size of the closed cover on this screen, and how far each brace has to come in to sit on it.
   (() => {
@@ -103,6 +104,7 @@
       <p><strong>What is guaranteed here, and what did you only assume?</strong></p></div>
       <svg class="map" viewBox="0 0 560 520" role="img" aria-label="The route through the book: chapter 3 validation, 4 storage, 6 remote calls, 7 streams, 8 security, 11 APIs, 12 pipelines, 13 testing"><path class="road" d="M20 56H470C545 56 545 186 470 186H90C15 186 15 316 90 316H470C545 316 545 446 470 446H60"/><path class="walked" pathLength="1" d="M20 56H470C545 56 545 186 470 186H90C15 186 15 316 90 316H470C545 316 545 446 470 446H60"/><g style="--n:0"><circle cx="120" cy="56" r="23"/><text x="120" y="63">3</text><text class="to" x="120" y="109">validation</text></g><g style="--n:1"><circle cx="400" cy="56" r="23"/><text x="400" y="63">4</text><text class="to" x="400" y="109">storage</text></g><g style="--n:2"><circle cx="440" cy="186" r="23"/><text x="440" y="193">6</text><text class="to" x="440" y="239">remote calls</text></g><g style="--n:3"><circle cx="160" cy="186" r="23"/><text x="160" y="193">7</text><text class="to" x="160" y="239">streams</text></g><g style="--n:4"><circle cx="120" cy="316" r="23"/><text x="120" y="323">8</text><text class="to" x="120" y="369">security</text></g><g style="--n:5"><circle cx="400" cy="316" r="23"/><text x="400" y="323">11</text><text class="to" x="400" y="369">APIs</text></g><g style="--n:6"><circle cx="440" cy="446" r="23"/><text x="440" y="453">12</text><text class="to" x="440" y="499">pipelines</text></g><g style="--n:7"><circle cx="160" cy="446" r="23"/><text x="160" y="453">13</text><text class="to" x="160" y="499">testing</text></g><circle class="walker" r="13" style="offset-path:path('M20 56H470C545 56 545 186 470 186H90C15 186 15 316 90 316H470C545 316 545 446 470 446H60')"/></svg>
     </div></div>
+    <i class="drop" aria-hidden="true"></i>
     <svg class="wiper open" viewBox="0 0 360 1000" aria-hidden="true"><use href="#brace"/></svg>
     <svg class="wiper close" viewBox="0 0 360 1000" aria-hidden="true"><use href="#brace"/></svg>
   </div>
@@ -184,6 +186,6 @@
 </main>
 
 <footer><div class="wrap"><p>By Dayna Blackwell, who also wrote <a href="https://blackwellsystems.gumroad.com/l/go-agents">Building AI Agents in Go</a> and <a href="https://blackwellsystems.gumroad.com/l/go-standard-library">The Go Standard Library</a>.</p><p>© 2026 Dayna Blackwell. <a href="https://github.com/blackwell-systems/you-dont-know-json/issues">Report a mistake</a></p></div></footer>
-<script src="app.js?v=12"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>

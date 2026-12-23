@@ -11,7 +11,7 @@ $(".bar").addEventListener("animationend", () => { open = true; });
 // Anyone in a hurry can skip to the moment it opens.
 const skip = () => {
   if (open) return;
-  for (const a of document.getAnimations()) if (a.currentTime < 2750) a.currentTime = 2750;
+  for (const a of document.getAnimations()) if (a.currentTime < 3800) a.currentTime = 3800;
 };
 for (const kind of ["pointerdown", "keydown", "wheel", "touchmove"]) addEventListener(kind, skip, {passive: true});
 addEventListener("pointermove", e => {
@@ -140,7 +140,7 @@ const part = (p, a, b) => Math.min(Math.max((p - a) / (b - a), 0), 1);
 let at = 0, moving = false;
 function draw() {
   const W = stage.clientWidth, H = stage.clientHeight, h = innerHeight * 1.5, w = h * .36, top = innerHeight * -.25;
-  const sweeps = [part(at, .1, .44), 1 - part(at, .62, .94)];
+  const sweeps = [part(at, .073, .32), 1 - part(at, .45, .685)];
   sweeps.forEach((t, i) => {
     const x = W + 20 - t * (W + w + 40), panel = $(i ? ".three" : ".two"), edge = [];
     for (const [u, v] of spine) edge.push(`${(i ? x + w - u * h : x + u * h).toFixed(1)}px ${(top + v * h).toFixed(1)}px`);
@@ -153,11 +153,33 @@ function draw() {
   const three = $(".three");
   if (sweeps[1] < .22) three.classList.add("found"); else if (sweeps[1] > .75) three.classList.remove("found");
 }
+// The dot leaps from the end of the road to the middle of the screen, swells, and opens.
+const drop = $(".drop"), walker = $(".walker"), lab = $(".lab");
+const mix = (a, b, t) => a + (b - a) * t;
+function leave() {
+  const t = part(at, .81, .985), W = stage.clientWidth, H = stage.clientHeight, on = t > 0;
+  scene.classList.toggle("leaving", on);
+  drop.style.visibility = on && t < 1 ? "visible" : "hidden";
+  stage.style.visibility = t === 1 ? "hidden" : "";
+  // Hold the demo still behind the window until the page has caught up with it.
+  const below = scene.getBoundingClientRect().bottom - innerHeight;
+  lab.style.transform = on && below > 0 ? `translateY(${-below}px)` : "";
+  if (!on) { stage.style.maskImage = ""; return; }
+  const box = walker.getBoundingClientRect(), frame = stage.getBoundingClientRect(), small = box.width / 2;
+  const go = part(t, 0, .36), ease = go * go * (3 - 2 * go), reach = Math.hypot(W, H) / 2 + 40;
+  const x = mix(box.x + small - frame.x, W / 2, ease);
+  const y = mix(box.y + small - frame.y, H / 2, ease) - Math.sin(go * Math.PI) * H * .2;
+  const swell = part(t, .3, .9), hole = part(t, .44, 1);
+  const outer = mix(small, small * 2.6, ease) + swell ** 2.4 * reach * 1.15, inner = hole ** 2.1 * reach;
+  drop.style.clipPath = `circle(${outer.toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`;
+  stage.style.maskImage = inner > 1 ? `radial-gradient(circle at ${x.toFixed(1)}px ${y.toFixed(1)}px,#0000 ${inner.toFixed(1)}px,#000 ${(inner + 1).toFixed(1)}px)` : "";
+}
 function follow() {
   const goal = part(-scene.getBoundingClientRect().top, 0, scene.offsetHeight - innerHeight);
   at += (goal - at) * .16;
   if (Math.abs(goal - at) < .0004) at = goal;
   draw();
+  leave();
   moving = at !== goal;
   if (moving) requestAnimationFrame(follow);
 }
@@ -165,7 +187,7 @@ const wake = () => { if (!moving && scene.classList.contains("pinned")) { moving
 const pin = () => {
   const on = !still.matches && innerHeight >= 540;
   scene.classList.toggle("pinned", on);
-  if (on) wake(); else $$(".panel", scene).forEach(p => { p.style.clipPath = ""; });
+  if (on) wake(); else { at = 0; leave(); $$(".panel", scene).forEach(p => { p.style.clipPath = ""; }); }
 };
 addEventListener("scroll", wake, {passive: true});
 addEventListener("resize", pin);
