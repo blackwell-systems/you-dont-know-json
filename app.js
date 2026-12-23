@@ -112,7 +112,9 @@ run();
 // The book's own pages. The chosen theme floods in from its name.
 const themes = $(".themes"), spread = $(".spread"), swatches = $$(".swatches button");
 let turning;
-swatches.forEach(b => b.addEventListener("click", () => {
+const fold = $(".fold"), frame = $(".frame"), get = $(".get");
+swatches.forEach((b, i) => b.addEventListener("click", () => {
+  if (fold.classList.contains("folding")) return visit(i);
   const t = b.dataset.t;
   if (themes.dataset.theme === t) return;
   press(swatches, b);
@@ -194,6 +196,111 @@ addEventListener("resize", pin);
 still.addEventListener("change", pin);
 pin();
 
+const places = $$('.bar nav a[href^="#"]:not(.pill)');
+
+// Chapters into pages, pages through five themes, and the closed book onto the last screen.
+const tone = $(".tone"), words = $(".themes .say"), items = $$(".parts li"), leaves = $(".leaves"), book = $(".get .book");
+const colors = {dark: "#071321", "tokyo-night": "#1a1b26", "gruvbox-dark": "#282828", "catppuccin-latte": "#eff1f5", light: "#ffffff"};
+const order = swatches.map(b => b.dataset.t), pages = $$("img", spread), begin = i => .215 + i * .118, smooth = t => t * t * (3 - 2 * t);
+leaves.innerHTML = items.map((_, i) => `<b class="leaf">${i + 1}</b>`).join("");
+const leaf = $$(".leaf", leaves);
+let spot = null, shown = "dark", here = 0, going = false;
+// Where the open book lies, measured with its pages flat.
+const survey = () => {
+  spread.style.cssText = "--turn:0"; words.style.cssText = "";
+  const f = frame.getBoundingClientRect(), box = pages.map(p => p.getBoundingClientRect());
+  spot = {
+    page: box.map(b => ({x: b.x + b.width / 2 - f.x, y: b.y + b.height / 2 - f.y})),
+    w: pages[0].offsetWidth, h: pages[0].offsetHeight,
+    x: (box[0].x + box[1].right) / 2 - f.x, y: (box[0].y + box[1].bottom) / 2 - f.y
+  };
+};
+const wear = t => {
+  if (t === shown) return;
+  shown = t;
+  themes.dataset.theme = t;
+  press(swatches, swatches[order.indexOf(t)]);
+  pages.forEach((img, i) => { img.src = `img/${t}-${[19, 147][i]}.webp`; });
+};
+function turnOver() {
+  const p = here, W = frame.clientWidth, H = frame.clientHeight, reach = Math.hypot(W, H);
+  const gather = part(p, .015, .185), leaving = part(p, .845, .985), f = frame.getBoundingClientRect();
+  fold.classList.toggle("lifting", gather > 0);
+  items.forEach(li => { li.style.opacity = gather ? 1 - part(gather, .3, .7) : ""; });
+  // The numbers lift off, grow into pages and land on the open book.
+  const small = 32 / (spot.h * .6);
+  leaf.forEach((el, i) => {
+    const t = part(gather, i * .032, i * .032 + .56), e = smooth(t), from = items[i].getBoundingClientRect(), to = spot.page[i % 2];
+    const size = mix(small, 1, e), lean = i % 2 ? 3 : -3, side = i % 2 ? 1 : -1;
+    const x = mix(from.x - f.x + 13, to.x, e), y = mix(from.y - f.y + 34, to.y, e) - Math.sin(t * Math.PI) * H * .12;
+    el.style.cssText = `width:${spot.w}px;height:${spot.h}px;font-size:${spot.h * .6}px;--b:${part(t, .08, .4).toFixed(2)};`
+      + `visibility:${gather > 0 && gather < 1 ? "visible" : "hidden"};opacity:${1 - part(gather, .93, 1)};`
+      + `transform:translate(${(x - spot.w / 2).toFixed(1)}px,${(y - spot.h / 2).toFixed(1)}px) rotate(${(mix(0, lean, e) + Math.sin(t * Math.PI) * 24 * side).toFixed(1)}deg) scale(${size.toFixed(3)})`;
+  });
+  // Each theme floods out from the book while its pages turn.
+  let now = 0;
+  for (let i = 1; i < order.length; i++) if (p > begin(i)) now = i;
+  const flood = now ? part(p, begin(now), begin(now) + .066) : part(p, .125, .195);
+  frame.style.background = now ? colors[order[now - 1]] : "none";
+  tone.style.background = colors[order[now]];
+  tone.style.clipPath = `circle(${(smooth(flood) * reach).toFixed(1)}px at ${spot.x.toFixed(0)}px ${spot.y.toFixed(0)}px)`;
+  wear(order[now && flood < .5 ? now - 1 : now]);
+  const shut = smooth(part(leaving, 0, .4)), quarter = now ? (flood < .5 ? flood : 1 - flood) * 2 * 82 : 0;
+  // At the end the book closes to a line, and the line turns round as the real one.
+  const below = fold.getBoundingClientRect().bottom - innerHeight;
+  get.style.transform = leaving && below > 0 ? `translateY(${-below}px)` : "";
+  const goal = book.getBoundingClientRect(), gx = goal.x + goal.width / 2 - f.x, gy = goal.y + goal.height / 2 - f.y;
+  const enter = part(p, .165, .215);
+  words.style.cssText = `opacity:${enter * (1 - part(leaving, 0, .22))};transform:translateX(${((1 - smooth(enter)) * -60).toFixed(1)}px)`;
+  spread.style.cssText = `--turn:${Math.max(quarter, shut * 76).toFixed(1)};opacity:${gather === 1 ? 1 - part(shut, .78, .96) : part(gather, .86, .94)};`
+    + `transform:translate(${((gx - spot.x) * shut).toFixed(1)}px,${((gy - spot.y) * shut).toFixed(1)}px) scaleX(${mix(1, .03, part(shut, .5, 1)).toFixed(3)}) scale(${mix(1, .86, shut).toFixed(3)})`;
+  const line = part(shut, .62, .92), tall = goal.height * mix(.5, 1.06, smooth(line));
+  $(".spine").style.cssText = `height:${tall.toFixed(0)}px;opacity:${line};transform:translate(${(gx - 3).toFixed(1)}px,${(gy - tall / 2).toFixed(1)}px)`;
+  const hole = part(leaving, .42, 1) ** 2 * reach;
+  frame.style.maskImage = hole > 1 ? `radial-gradient(circle at ${gx.toFixed(0)}px ${gy.toFixed(0)}px,#0000 ${hole.toFixed(1)}px,#000 ${(hole + 1).toFixed(1)}px)` : "";
+  turn.style.setProperty("--shut", leaving > 0 && leaving < 1 ? ((1 - smooth(part(leaving, .42, .92))) * -64).toFixed(1) : 0);
+  frame.style.visibility = leaving === 1 ? "hidden" : "";
+  $(".wrap", frame).classList.toggle("live", p > .2 && !leaving);
+  if (p > 0) places.forEach(a => {
+    if (a.hash !== "#lab") a.toggleAttribute("aria-current", a.hash === (p < .17 ? "#chapters" : "#themes") && leaving < .6);
+  });
+}
+const travel = () => themes.offsetHeight - innerHeight;
+function chase() {
+  const goal = part(-themes.getBoundingClientRect().top, 0, travel());
+  here += (goal - here) * .16;
+  if (Math.abs(goal - here) < .0004) here = goal;
+  turnOver();
+  going = here !== goal;
+  if (going) requestAnimationFrame(chase);
+}
+const rouse = () => { if (!going && fold.classList.contains("folding")) { going = true; requestAnimationFrame(chase); } };
+function visit(i) {
+  scrollTo({top: themes.getBoundingClientRect().top + scrollY + (i ? begin(i) + .08 : .222) * travel(), behavior: "smooth"});
+}
+const crease = () => {
+  const on = !still.matches && innerHeight >= 540;
+  fold.classList.toggle("folding", on);
+  if (!on) {
+    for (const el of [frame, tone, spread, words, get, $(".spine"), ...items]) el.style.cssText = "";
+    fold.classList.remove("lifting"); turn.style.setProperty("--shut", 0);
+    return;
+  }
+  const chapters = $(".chapters");
+  chapters.style.setProperty("--stick", `${Math.min(0, innerHeight - chapters.offsetHeight)}px`);
+  frame.style.visibility = "";
+  survey(); turnOver(); rouse();
+};
+addEventListener("scroll", rouse, {passive: true});
+addEventListener("resize", crease);
+addEventListener("load", crease);
+still.addEventListener("change", crease);
+crease();
+new IntersectionObserver((list, me) => { if (list[0].isIntersecting) { me.disconnect(); order.forEach(t => [19, 147].forEach(n => { new Image().src = `img/${t}-${n}.webp`; })); } }, {rootMargin: "100%"}).observe($(".chapters"));
+// The section starts as the chapters, so its link goes to the point where the book is open.
+$$('a[href="#themes"]').forEach(a => a.addEventListener("click", e => { if (fold.classList.contains("folding")) { e.preventDefault(); visit(0); } }));
+if (location.hash === "#themes") addEventListener("load", () => setTimeout(() => { if (fold.classList.contains("folding")) visit(0); }, 60));
+
 // The eye in the corner watches the pointer, and a dot marks where the reader is.
 const pupil = $(".brand circle");
 addEventListener("pointermove", e => {
@@ -202,8 +309,8 @@ addEventListener("pointermove", e => {
   const pull = Math.min(far / 160, 1);
   pupil.style.translate = `${(dx / far * 62 * pull).toFixed(1)}px ${(dy / far * 120 * pull).toFixed(1)}px`;
 }, {passive: true});
-const places = $$('.bar nav a[href^="#"]:not(.pill)');
 for (const id of ["#lab", "#themes", "#chapters"]) new IntersectionObserver(([{isIntersecting}]) => {
+  if (here > 0 && id !== "#lab") return;
   const link = places.find(a => a.hash === id);
   if (isIntersecting) link.setAttribute("aria-current", "true"); else link.removeAttribute("aria-current");
 }, {rootMargin: "-45% 0px -50% 0px"}).observe($(id));
