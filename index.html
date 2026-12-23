@@ -16,7 +16,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="img/cover-title.webp" as="image" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 <script>
 // A refresh starts again at the cover. Coming back from another page keeps the reader's place.
 {
@@ -40,7 +40,7 @@
 
 <header class="bar">
   <a class="brand" href="#top" aria-label="Second Edition, back to the top"><svg viewBox="0 0 1000 1000" aria-hidden="true"><use href="#brace" x="60" width="360" height="1000"/><circle cx="500" cy="500" r="82"/><use href="#brace" x="60" width="360" height="1000" transform="translate(1000) scale(-1 1)"/></svg><span>Second Edition</span></a>
-  <nav aria-label="On this page"><a href="#lab">Try it</a><a href="#themes">Five themes</a><a href="#chapters">Chapters</a><a class="pill" href="#get">Get the book</a></nav>
+  <nav aria-label="On this page"><a href="#lab">Try it</a><a href="#chapters">Chapters</a><a href="#themes">Five themes</a><a class="pill" href="#get">Get the book</a></nav>
 </header>
 
 <main id="top">
@@ -125,19 +125,6 @@
   </div>
 </section>
 
-<section class="themes" id="themes" data-theme="tokyo-night" aria-labelledby="themes-title">
-  <div class="wrap">
-    <div class="say">
-      <h2 id="themes-title">Read it in your editor’s colors.</h2>
-      <p>Five complete PDFs. Every page, listing and diagram is drawn for its theme, not just turned dark. There is an EPUB too.</p>
-      <div class="swatches" role="group" aria-label="Choose a theme">
-        <button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button><button type="button" data-t="tokyo-night" aria-pressed="true">Tokyo Night</button><button type="button" data-t="gruvbox-dark">Gruvbox Dark</button><button type="button" data-t="catppuccin-latte">Catppuccin Latte</button>
-      </div>
-    </div>
-    <div class="spread"><img class="left" src="img/tokyo-night-19.webp" width="825" height="1018" alt="Page 19 of the book: checking for repeated names while decoding, with a Python listing" loading="lazy"><img class="right" src="img/tokyo-night-147.webp" width="825" height="1018" alt="Page 147 of the book: Protocol Buffers field numbers, with a diagram of seventeen encoded bytes" loading="lazy"></div>
-  </div>
-</section>
-
 <section class="chapters" id="chapters" aria-labelledby="chapters-title">
   <div class="wrap">
     <h2 id="chapters-title">Fourteen chapters. Each one answers a question you’ve probably dodged.</h2>
@@ -168,6 +155,19 @@
   </div>
 </section>
 
+<section class="themes" id="themes" data-theme="tokyo-night" aria-labelledby="themes-title">
+  <div class="wrap">
+    <div class="say">
+      <h2 id="themes-title">Read it in your editor’s colors.</h2>
+      <p>Five complete PDFs. Every page, listing and diagram is drawn for its theme, not just turned dark. There is an EPUB too.</p>
+      <div class="swatches" role="group" aria-label="Choose a theme">
+        <button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button><button type="button" data-t="tokyo-night" aria-pressed="true">Tokyo Night</button><button type="button" data-t="gruvbox-dark">Gruvbox Dark</button><button type="button" data-t="catppuccin-latte">Catppuccin Latte</button>
+      </div>
+    </div>
+    <div class="spread"><img class="left" src="img/tokyo-night-19.webp" width="825" height="1018" alt="Page 19 of the book: checking for repeated names while decoding, with a Python listing" loading="lazy"><img class="right" src="img/tokyo-night-147.webp" width="825" height="1018" alt="Page 147 of the book: Protocol Buffers field numbers, with a diagram of seventeen encoded bytes" loading="lazy"></div>
+  </div>
+</section>
+
 <section class="get" id="get" aria-labelledby="get-title">
   <div class="wrap">
     <div class="book"><div class="turn"><img src="img/cover.webp" width="900" height="1110" alt="Cover of You Don't Know JSON, Second Edition: five pairs of nested curly braces around a black dot" loading="lazy"><i></i></div></div>
@@ -184,6 +184,6 @@
 </main>
 
 <footer><div class="wrap"><p>By Dayna Blackwell, who also wrote <a href="https://blackwellsystems.gumroad.com/l/go-agents">Building AI Agents in Go</a> and <a href="https://blackwellsystems.gumroad.com/l/go-standard-library">The Go Standard Library</a>.</p><p>© 2026 Dayna Blackwell. <a href="https://github.com/blackwell-systems/you-dont-know-json/issues">Report a mistake</a></p></div></footer>
-<script src="app.js?v=11"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>
