@@ -16,7 +16,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="img/cover-title.webp" as="image" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=10">
 <script>
 // A refresh starts again at the cover. Coming back from another page keeps the reader's place.
 {
@@ -87,7 +87,7 @@
     <p class="lead">Choose one, or edit the text. JavaScript runs live in your browser. The Python and SQLite answers were recorded from the real programs.</p>
     <div class="cases" role="group" aria-label="Choose a document"></div>
     <div class="bench">
-      <label class="editor"><span>The document</span><textarea id="text" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off">{"order":"A-1042","amount":10,"amount":1000}</textarea></label>
+      <label class="editor"><span class="name">The document</span><span class="field"><code class="paint" aria-hidden="true"></code><textarea id="text" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off">{"order":"A-1042","amount":10,"amount":1000}</textarea></span></label>
       <div class="readers" aria-live="polite">
         <article data-r="js"><h3>JavaScript</h3><p class="how">Live, in this browser</p><p class="value">1000</p><p class="back"></p></article>
         <article data-r="py"><h3>Python</h3><p class="how">Recorded, 3.12.9</p><p class="value">1000</p><p class="back"></p></article>
@@ -98,12 +98,30 @@
   </div>
 </section>
 
-<section class="pitch" aria-labelledby="pitch-title">
-  <svg class="big" viewBox="0 0 360 1000" aria-hidden="true"><use href="#brace"/></svg>
-  <div class="wrap">
-    <h2 id="pitch-title">JSON takes an afternoon to learn. What it leaves out takes years.</h2>
-    <p>No dates. No comments. No schema language. No signatures. No rule for a repeated name. Other people supplied those parts later, and nothing in a JSON document tells you which ones you are missing.</p>
-    <p>This book is the map. It follows one small system from its first document through validation, storage, APIs, streams, security and data pipelines, and asks the same thing at every step: <strong>what is guaranteed here, and what did you only assume?</strong></p>
+<section class="scene" id="why" aria-label="Why this book">
+  <div class="stage">
+    <div class="panel one"><div class="wrap">
+      <h2>JSON takes an afternoon to learn.</h2>
+      <p>Six kinds of value. Two kinds of bracket. A grammar that fits on one page.</p>
+    </div></div>
+    <div class="panel two"><div class="wrap">
+      <div><h2>What it leaves out takes years.</h2>
+      <p>Other people supplied those parts later, and nothing in a JSON document tells you which ones you are missing.</p></div>
+      <div class="lost">
+        <svg viewBox="0 0 360 1000" aria-hidden="true"><use href="#brace"/></svg>
+        <ul><li>dates</li><li>comments</li><li>a schema</li><li>signatures</li><li>unique names</li></ul>
+        <i class="eye" aria-hidden="true"></i>
+        <svg viewBox="0 0 360 1000" aria-hidden="true"><use href="#brace"/></svg>
+      </div>
+    </div></div>
+    <div class="panel three"><div class="wrap"><div>
+      <h2>This book is the map.</h2>
+      <p>It follows one small system from its first document through validation, storage, APIs, streams, security and data pipelines, and asks the same thing at every step:</p>
+      <p><strong>What is guaranteed here, and what did you only assume?</strong></p></div>
+      <svg class="map" viewBox="0 0 560 520" role="img" aria-label="The route through the book: chapter 3 validation, 4 storage, 6 remote calls, 7 streams, 8 security, 11 APIs, 12 pipelines, 13 testing"><path class="road" d="M20 56H470C545 56 545 186 470 186H90C15 186 15 316 90 316H470C545 316 545 446 470 446H60"/><path class="walked" pathLength="1" d="M20 56H470C545 56 545 186 470 186H90C15 186 15 316 90 316H470C545 316 545 446 470 446H60"/><g style="--n:0"><circle cx="120" cy="56" r="23"/><text x="120" y="63">3</text><text class="to" x="120" y="109">validation</text></g><g style="--n:1"><circle cx="400" cy="56" r="23"/><text x="400" y="63">4</text><text class="to" x="400" y="109">storage</text></g><g style="--n:2"><circle cx="440" cy="186" r="23"/><text x="440" y="193">6</text><text class="to" x="440" y="239">remote calls</text></g><g style="--n:3"><circle cx="160" cy="186" r="23"/><text x="160" y="193">7</text><text class="to" x="160" y="239">streams</text></g><g style="--n:4"><circle cx="120" cy="316" r="23"/><text x="120" y="323">8</text><text class="to" x="120" y="369">security</text></g><g style="--n:5"><circle cx="400" cy="316" r="23"/><text x="400" y="323">11</text><text class="to" x="400" y="369">APIs</text></g><g style="--n:6"><circle cx="440" cy="446" r="23"/><text x="440" y="453">12</text><text class="to" x="440" y="499">pipelines</text></g><g style="--n:7"><circle cx="160" cy="446" r="23"/><text x="160" y="453">13</text><text class="to" x="160" y="499">testing</text></g><circle class="walker" r="13" style="offset-path:path('M20 56H470C545 56 545 186 470 186H90C15 186 15 316 90 316H470C545 316 545 446 470 446H60')"/></svg>
+    </div></div>
+    <svg class="wiper open" viewBox="0 0 360 1000" aria-hidden="true"><use href="#brace"/></svg>
+    <svg class="wiper close" viewBox="0 0 360 1000" aria-hidden="true"><use href="#brace"/></svg>
   </div>
 </section>
 
@@ -155,7 +173,7 @@
     <div class="book"><div class="turn"><img src="img/cover.webp" width="900" height="1110" alt="Cover of You Don't Know JSON, Second Edition: five pairs of nested curly braces around a black dot" loading="lazy"><i></i></div></div>
     <div class="offer">
       <h2 id="get-title">Now go and know JSON.</h2>
-      <p class="price"><span class="now">$29</span> <span class="deal" hidden>$24.65 with code <b>RELAUNCH15</b>, through January 6</span></p>
+      <p class="price"><span class="now">$29</span> <span class="deal" hidden>$24.65 with code <button type="button" class="code" title="Copy the code">RELAUNCH15</button>, through January 6</span></p>
       <p>Five themed PDFs and the EPUB.</p>
       <p class="buttons"><a class="buy" href="https://blackwellsystems.gumroad.com/l/you-dont-know-json">Get the book on Gumroad</a></p>
       <p class="free">Read the introduction and chapter 1 free: <a href="sample/you-dont-know-json-sample.pdf">PDF</a> or <a href="sample/you-dont-know-json-sample.epub" download>EPUB</a></p>
@@ -166,6 +184,6 @@
 </main>
 
 <footer><div class="wrap"><p>By Dayna Blackwell, who also wrote <a href="https://blackwellsystems.gumroad.com/l/go-agents">Building AI Agents in Go</a> and <a href="https://blackwellsystems.gumroad.com/l/go-standard-library">The Go Standard Library</a>.</p><p>© 2026 Dayna Blackwell. <a href="https://github.com/blackwell-systems/you-dont-know-json/issues">Report a mistake</a></p></div></footer>
-<script src="app.js?v=8"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>

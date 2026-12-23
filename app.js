@@ -63,21 +63,31 @@ const cases = [
 ];
 const text = $("#text"), cards = {js: $("[data-r=js]"), py: $("[data-r=py]"), sq: $("[data-r=sq]")};
 let current = cases[0];
-const show = (card, value, back, wrote = true) => {
+// Point at the characters that only this reader got differently.
+const mark = (value, odd) => !odd || odd.length !== value.length ? [value] : [...value].map((c, i) =>
+  c === odd[i] ? c : Object.assign(document.createElement("mark"), {textContent: c}));
+const show = (card, value, back, wrote = true, odd = "") => {
   const v = $(".value", card), b = $(".back", card);
   if (v.textContent !== value) { card.classList.remove("bump"); void card.offsetWidth; card.classList.add("bump"); }
-  v.textContent = value;
+  v.replaceChildren(...mark(value, odd));
   v.classList.toggle("short", value.length < 5);
   b.textContent = wrote ? "Writes back " : "";
   if (wrote) b.append(Object.assign(document.createElement("code"), {textContent: back})); else b.textContent = back;
 };
+// Color the text behind the transparent field: names, values, punctuation.
+const escape = t => t.replace(/[&<]/g, c => ({"&": "&amp;", "<": "&lt;"})[c]);
+const paint = () => {
+  $(".paint").innerHTML = escape(text.value).replace(/("(?:[^"\\\n]|\\.)*")(\s*:)?|[-\w.+]+/g, (all, string, colon) =>
+    string ? (colon ? `<b>${string}</b>${colon}` : `<u>${string}</u>`) : `<i>${all}</i>`) + "\u200b";
+};
 function run() {
+  paint();
   const original = text.value.trim() === current.text;
   try {
     const value = JSON.parse(text.value);
     const own = value !== null && typeof value === "object" && Object.hasOwn(value, current.key);
     const read = own ? value[current.key] : value;
-    show(cards.js, typeof read === "number" ? String(read) : JSON.stringify(read), JSON.stringify(value));
+    show(cards.js, typeof read === "number" ? String(read) : JSON.stringify(read), JSON.stringify(value), true, original && current.py[0] === current.sq[0] ? current.py[0] : "");
   } catch (error) {
     show(cards.js, "Refused", error.message, false);
   }
@@ -99,21 +109,89 @@ press(buttons, buttons[0]);
 text.addEventListener("input", run);
 run();
 
-// The book's own pages, in the theme that was chosen.
+// The book's own pages. The chosen theme floods in from its name.
 const themes = $(".themes"), spread = $(".spread"), swatches = $$(".swatches button");
 let turning;
 swatches.forEach(b => b.addEventListener("click", () => {
   const t = b.dataset.t;
   if (themes.dataset.theme === t) return;
   press(swatches, b);
-  themes.dataset.theme = t;
   const next = [19, 147].map(n => Object.assign(new Image(), {src: `img/${t}-${n}.webp`}));
+  const old = getComputedStyle(themes).backgroundColor;
+  themes.dataset.theme = t;
   const swap = () => { $$("img", spread).forEach((img, i) => { img.src = next[i].src; }); spread.classList.remove("flip"); };
   clearTimeout(turning);
   if (still.matches) return swap();
+  const color = getComputedStyle(themes).getPropertyValue("--bg"), box = themes.getBoundingClientRect(), from = b.getBoundingClientRect();
+  $$(".ink", themes).forEach(i => i.remove());
+  const ink = Object.assign(document.createElement("i"), {className: "ink"});
+  ink.style = `background:${color};--ix:${from.x + 12 - box.x}px;--iy:${from.y + from.height / 2 - box.y}px`;
+  themes.style.background = old;
+  ink.addEventListener("animationend", () => { themes.style.background = ""; ink.remove(); });
+  themes.prepend(ink);
   spread.classList.add("flip");
   turning = setTimeout(() => Promise.allSettled(next.map(i => i.decode())).then(() => { if (themes.dataset.theme === t) swap(); }), 230);
 }));
+
+// The pinned scene. The line down the middle of the brace is where one panel gives way to the next.
+const scene = $(".scene"), stage = $(".stage"), wipers = $$(".wiper"), lost = $(".lost");
+const spine = [[.3, 0], [.2, .13], [.18, .2], [.18, .37], [.15, .45], [.07, .5], [.15, .55], [.18, .63], [.18, .8], [.2, .87], [.3, 1]];
+const part = (p, a, b) => Math.min(Math.max((p - a) / (b - a), 0), 1);
+let at = 0, moving = false;
+function draw() {
+  const W = stage.clientWidth, H = stage.clientHeight, h = innerHeight * 1.5, w = h * .36, top = innerHeight * -.25;
+  const sweeps = [part(at, .1, .44), 1 - part(at, .62, .94)];
+  sweeps.forEach((t, i) => {
+    const x = W + 20 - t * (W + w + 40), panel = $(i ? ".three" : ".two"), edge = [];
+    for (const [u, v] of spine) edge.push(`${(i ? x + w - u * h : x + u * h).toFixed(1)}px ${(top + v * h).toFixed(1)}px`);
+    const far = i ? -9 : W + 9;
+    panel.style.clipPath = `polygon(${edge.join()},${far}px ${H + h}px,${far}px ${-h}px)`;
+    wipers[i].style.transform = `translate3d(${x.toFixed(1)}px,0,0)${i ? " scaleX(-1)" : ""}`;
+    wipers[i].style.visibility = t > 0 && t < 1 ? "visible" : "hidden";
+  });
+  if (sweeps[0] > .9) lost.classList.add("gone"); else if (sweeps[0] < .3) lost.classList.remove("gone");
+  const three = $(".three");
+  if (sweeps[1] < .22) three.classList.add("found"); else if (sweeps[1] > .75) three.classList.remove("found");
+}
+function follow() {
+  const goal = part(-scene.getBoundingClientRect().top, 0, scene.offsetHeight - innerHeight);
+  at += (goal - at) * .16;
+  if (Math.abs(goal - at) < .0004) at = goal;
+  draw();
+  moving = at !== goal;
+  if (moving) requestAnimationFrame(follow);
+}
+const wake = () => { if (!moving && scene.classList.contains("pinned")) { moving = true; requestAnimationFrame(follow); } };
+const pin = () => {
+  const on = !still.matches && innerHeight >= 540;
+  scene.classList.toggle("pinned", on);
+  if (on) wake(); else $$(".panel", scene).forEach(p => { p.style.clipPath = ""; });
+};
+addEventListener("scroll", wake, {passive: true});
+addEventListener("resize", pin);
+still.addEventListener("change", pin);
+pin();
+
+// The eye in the corner watches the pointer, and a dot marks where the reader is.
+const pupil = $(".brand circle");
+addEventListener("pointermove", e => {
+  if (still.matches || e.pointerType === "touch") return;
+  const b = pupil.ownerSVGElement.getBoundingClientRect(), dx = e.clientX - b.x - b.width / 2, dy = e.clientY - b.y - b.height / 2, far = Math.hypot(dx, dy) || 1;
+  const pull = Math.min(far / 160, 1);
+  pupil.style.translate = `${(dx / far * 62 * pull).toFixed(1)}px ${(dy / far * 120 * pull).toFixed(1)}px`;
+}, {passive: true});
+const places = $$('.bar nav a[href^="#"]:not(.pill)');
+for (const id of ["#lab", "#themes", "#chapters"]) new IntersectionObserver(([{isIntersecting}]) => {
+  const link = places.find(a => a.hash === id);
+  if (isIntersecting) link.setAttribute("aria-current", "true"); else link.removeAttribute("aria-current");
+}, {rootMargin: "-45% 0px -50% 0px"}).observe($(id));
+
+$(".code").addEventListener("click", async e => {
+  const b = e.currentTarget;
+  try { await navigator.clipboard.writeText("RELAUNCH15"); } catch { return; }
+  b.textContent = "Copied"; b.classList.add("done");
+  setTimeout(() => { b.textContent = "RELAUNCH15"; b.classList.remove("done"); }, 1400);
+});
 
 // The relaunch code stops working at the end of January 6, Mountain time.
 if (Date.now() < Date.parse("2027-01-07T06:59:00Z")) {
