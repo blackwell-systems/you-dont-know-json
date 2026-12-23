@@ -46,7 +46,7 @@ code,textarea{font-family:var(--mono)}
 @keyframes flood{0%{clip-path:ellipse(calc(26*var(--z)) calc(26*var(--z)) at calc(50% + 0*var(--z)) calc(50% + var(--drop)));background:#141414}16%{background:var(--blue)}100%{clip-path:ellipse(150vmax 150vmax at 50% calc(50% + var(--drop)))}}
 /* The inner braces turn further than the outer ones, as the front of an eye does. */
 .bloom .pair{--g:calc((6 - var(--d))*8*var(--z));animation:gaze var(--go) ease-in-out}
-@keyframes gaze{0%,11%{translate:0}18%,29%{translate:calc(var(--g)*-1)}37%,48%{translate:var(--g)}55%,57%{translate:0;scale:1}59.5%{scale:1 .8}62%,64%{scale:1}66.5%{scale:1 .8}69%{scale:1}75%,88%{scale:1.045}100%{scale:1}}
+@keyframes gaze{0%,11%{translate:0}18%,29%{translate:calc(var(--g)*-1)}37%,48%{translate:var(--g)}55%,100%{translate:0}}
 .bloom .tunnel{animation:settle .9s var(--go) cubic-bezier(.3,0,.1,1) backwards}
 @keyframes settle{from{translate:0 var(--drop);rotate:0deg}}
 .bloom .tunnel svg{animation:closed var(--go) ease-in both,petal 1.05s calc(var(--go) + var(--n)*35ms) cubic-bezier(.22,1.18,.32,1) forwards}
