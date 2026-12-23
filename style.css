@@ -34,6 +34,12 @@ code,textarea{font-family:var(--mono)}
    sees the reader, blinks twice, goes wide, squeezes, and bursts from the dot. */
 .bloom{--go:4.25s}
 .bloom .paper{clip-path:inset(-30%)}
+/* What the line leaves behind drifts out from under the book and keeps turning. */
+.trail{display:none}
+.bloom .trail{display:block;visibility:hidden;position:absolute;left:50%;top:calc(50% + var(--drop));width:calc(2250*var(--z));height:calc(2250*var(--z));margin:calc(-1125*var(--z));overflow:visible;animation:drift var(--go) linear,fling .6s var(--go) cubic-bezier(.4,0,.7,1)}
+.trail path{opacity:.8;stroke:var(--blue);stroke-width:.9;stroke-linejoin:round;animation:lay .12s calc(.3s + var(--t)) backwards}@keyframes lay{from{opacity:0}}
+@keyframes fling{0%{visibility:visible;transform:scale(2) rotate(74deg);opacity:.34}100%{visibility:visible;transform:scale(4.2) rotate(150deg);opacity:0}}
+@keyframes drift{0%,21%{visibility:visible;transform:none;opacity:1;animation-timing-function:cubic-bezier(.3,0,.2,1)}38%{transform:scale(1.75) rotate(38deg);opacity:.34}100%{visibility:visible;transform:scale(2) rotate(74deg);opacity:.34}}
 @keyframes needle{0%{rotate:-450deg;animation-timing-function:cubic-bezier(.2,.65,.3,1)}78%{rotate:7deg;animation-timing-function:ease-in-out}91%{rotate:-2.5deg;animation-timing-function:ease-in-out}100%{rotate:0deg}}
 @keyframes unfold{0%{clip-path:inset(62.7% 50% 36.7% 50%);animation-timing-function:cubic-bezier(.3,0,.1,1)}34%,58%{clip-path:inset(62.7% 0 36.7% 0);animation-timing-function:cubic-bezier(.6,0,.1,1)}94%{clip-path:inset(0)}100%{clip-path:inset(-30%)}}
 .bloom .half{animation:sprout .62s calc(1.2s + (var(--d) - 1)*.085s) cubic-bezier(.25,1.45,.4,1) backwards}

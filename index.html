@@ -17,7 +17,7 @@
 <link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="img/cover-title.webp" as="image" fetchpriority="high">
 <link rel="preload" href="img/cover-author.webp" as="image">
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=17">
 <script>
 // A refresh starts again at the cover. Coming back from another page keeps the reader's place.
 {
@@ -46,6 +46,7 @@
 
 <main id="top">
 <section class="hero" aria-labelledby="title">
+  <svg class="trail" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
   <div class="jacket paper" aria-hidden="true"></div>
   <div class="flood" aria-hidden="true"></div>
   <div class="tunnel" aria-hidden="true">
@@ -67,6 +68,24 @@
       pair.style.setProperty("--q", q);
       pair.style.setProperty("--tx", x * k * q - r * z + "px");
     }
+    // The pattern that the spinning line leaves: a petal for every 13 degrees, as long as the line is by then.
+    if (!document.documentElement.classList.contains("bloom")) return;
+    const curve = (x1, y1, x2, y2) => p => {
+      let a = 0, b = 1, t = p;
+      const at = (u, v) => 3 * u * t * (1 - t) ** 2 + 3 * v * t * t * (1 - t) + t ** 3;
+      for (let i = 0; i < 24; i++) { t = (a + b) / 2; if (at(x1, x2) < p) a = t; else b = t; }
+      return at(y1, y2);
+    };
+    const turn = curve(.2, .65, .3, 1), grow = curve(.3, 0, .1, 1), tints = ["#f0b8a6", "#f7cf9b", "#9fcdea", "#bdb8f0", "#f8e6c2"];
+    const spot = (deg, len) => `${(Math.cos(deg * Math.PI / 180) * len).toFixed(2)} ${(Math.sin(deg * Math.PI / 180) * len).toFixed(2)}`;
+    let petals = "", last = -450, n = 0;
+    for (let ms = 0; ms <= 530; ms += 2) {
+      const deg = -450 + 457 * turn(ms / 530), len = 100 * grow(Math.min(ms / 381, 1));
+      if (deg - last < 13 || len < 3) continue;
+      for (const side of [0, 180]) petals = `<path style="--t:${ms}ms" fill="${tints[n % 5]}" d="M0 0L${spot(last + side, len * .86)}Q${spot((last + deg) / 2 + side, len * 1.16)} ${spot(deg + side, len * .86)}Z"/>` + petals;
+      last = deg; n++;
+    }
+    hero.querySelector(".trail").innerHTML = petals;
   })();
   </script>
   <div class="inside">
@@ -186,6 +205,6 @@
 </main>
 
 <footer><div class="wrap"><p>By Dayna Blackwell, who also wrote <a href="https://blackwellsystems.gumroad.com/l/go-agents">Building AI Agents in Go</a> and <a href="https://blackwellsystems.gumroad.com/l/go-standard-library">The Go Standard Library</a>.</p><p>© 2026 Dayna Blackwell. <a href="https://github.com/blackwell-systems/you-dont-know-json/issues">Report a mistake</a></p></div></footer>
-<script src="app.js?v=15"></script>
+<script src="app.js?v=17"></script>
 </body>
 </html>
