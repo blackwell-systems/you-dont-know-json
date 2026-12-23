@@ -11,7 +11,7 @@ $(".bar").addEventListener("animationend", () => { open = true; });
 // Anyone in a hurry can skip to the moment it opens.
 const skip = () => {
   if (open) return;
-  for (const a of document.getAnimations()) if (a.currentTime < 3800) a.currentTime = 3800;
+  for (const a of document.getAnimations()) if (a.currentTime < 4250) a.currentTime = 4250;
 };
 for (const kind of ["pointerdown", "keydown", "wheel", "touchmove"]) addEventListener(kind, skip, {passive: true});
 addEventListener("pointermove", e => {
