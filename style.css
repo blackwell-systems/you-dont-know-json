@@ -180,7 +180,8 @@ textarea::selection{background:#f5811266;color:transparent}
    the pages land as the open book, which turns through its themes and closes into the last screen. */
 .frame{position:relative}
 .folding .chapters{position:sticky;top:var(--stick,0px)}
-.folding .themes{height:560vh;margin-top:-100vh;margin-top:-100svh;padding:0;background:none;overflow:visible;z-index:1;pointer-events:none}
+@media (min-width:861px){.folding .parts{margin-top:max(6rem,18.5vh)}.folding .parts li{padding-block:clamp(.28rem,1.15vh,1rem)}.folding .parts h3{margin-bottom:.35rem}}
+.folding .themes{height:720vh;margin-top:-100vh;margin-top:-100svh;padding:0;background:none;overflow:visible;z-index:1;pointer-events:none}
 .folding .frame{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;align-items:center;padding-top:66px}
 .folding .live{pointer-events:auto}
 .tone,.leaves,.spine{display:none}

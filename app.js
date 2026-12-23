@@ -266,8 +266,12 @@ function turnOver() {
   });
 }
 const travel = () => themes.offsetHeight - innerHeight;
+// How the scroll is shared out: first the questions hold still to be read, then the pages lift off slowly, then the rest.
+const HOLD = .145, LIFTED = .43, OPEN = .215;
+const pace = s => s < LIFTED ? part(s, HOLD, LIFTED) * OPEN : mix(OPEN, 1, part(s, LIFTED, 1));
+const place = p => p < OPEN ? mix(HOLD, LIFTED, p / OPEN) : mix(LIFTED, 1, (p - OPEN) / (1 - OPEN));
 function chase() {
-  const goal = part(-themes.getBoundingClientRect().top, 0, travel());
+  const goal = pace(part(-themes.getBoundingClientRect().top, 0, travel()));
   here += (goal - here) * .16;
   if (Math.abs(goal - here) < .0004) here = goal;
   turnOver();
@@ -276,7 +280,7 @@ function chase() {
 }
 const rouse = () => { if (!going && fold.classList.contains("folding")) { going = true; requestAnimationFrame(chase); } };
 function visit(i) {
-  scrollTo({top: themes.getBoundingClientRect().top + scrollY + (i ? begin(i) + .08 : .222) * travel(), behavior: "smooth"});
+  scrollTo({top: themes.getBoundingClientRect().top + scrollY + place(i ? begin(i) + .08 : .222) * travel(), behavior: "smooth"});
 }
 const crease = () => {
   const on = !still.matches && innerHeight >= 600;
@@ -287,7 +291,10 @@ const crease = () => {
     return;
   }
   const chapters = $(".chapters");
-  chapters.style.setProperty("--stick", `${Math.min(0, innerHeight - chapters.offsetHeight)}px`);
+  // Hold the list in the middle of the screen if all of it fits under the menu, or else at its end.
+  const list = $(".parts"), room = innerHeight - bar.offsetHeight - list.offsetHeight;
+  const start = list.getBoundingClientRect().top - chapters.getBoundingClientRect().top;
+  chapters.style.setProperty("--stick", `${room > 8 ? bar.offsetHeight + room / 2 - start : Math.min(0, innerHeight - chapters.offsetHeight)}px`);
   frame.style.visibility = "";
   survey(); turnOver(); rouse();
 };
@@ -310,7 +317,7 @@ addEventListener("pointermove", e => {
   pupil.style.translate = `${(dx / far * 62 * pull).toFixed(1)}px ${(dy / far * 120 * pull).toFixed(1)}px`;
 }, {passive: true});
 for (const id of ["#lab", "#themes", "#chapters"]) new IntersectionObserver(([{isIntersecting}]) => {
-  if (here > 0 && id !== "#lab") return;
+  if (id !== "#lab" && (here > 0 || (id === "#themes" && fold.classList.contains("folding")))) return;
   const link = places.find(a => a.hash === id);
   if (isIntersecting) link.setAttribute("aria-current", "true"); else link.removeAttribute("aria-current");
 }, {rootMargin: "-45% 0px -50% 0px"}).observe($(id));
