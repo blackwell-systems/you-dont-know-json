@@ -279,7 +279,7 @@ function visit(i) {
   scrollTo({top: themes.getBoundingClientRect().top + scrollY + (i ? begin(i) + .08 : .222) * travel(), behavior: "smooth"});
 }
 const crease = () => {
-  const on = !still.matches && innerHeight >= 540;
+  const on = !still.matches && innerHeight >= 600;
   fold.classList.toggle("folding", on);
   if (!on) {
     for (const el of [frame, tone, spread, words, get, $(".spine"), ...items]) el.style.cssText = "";
