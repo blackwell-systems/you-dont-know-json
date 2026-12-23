@@ -8,6 +8,12 @@ const root = document.documentElement, turn = $(".turn");
 // The braces follow the pointer once they have opened.
 let open = !root.classList.contains("bloom");
 $(".bar").addEventListener("animationend", () => { open = true; });
+// Anyone in a hurry can skip to the moment it opens.
+const skip = () => {
+  if (open) return;
+  for (const a of document.getAnimations()) if (a.currentTime < 2750) a.currentTime = 2750;
+};
+for (const kind of ["pointerdown", "keydown", "wheel", "touchmove"]) addEventListener(kind, skip, {passive: true});
 addEventListener("pointermove", e => {
   if (!open || still.matches || e.pointerType === "touch") return;
   const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;

@@ -28,28 +28,33 @@ code,textarea{font-family:var(--mono)}
 .pair{position:absolute;transition:transform .35s var(--out);transform:translate3d(calc(var(--mx,0)*var(--d)*1px),calc(var(--my,0)*var(--d)*1px),0) scale(calc(1 + var(--s,0)*var(--d)*.045))}
 .flood{position:absolute;inset:0;background:var(--blue)}
 
-/* The opening: the whole cover, a squeeze, then it bursts from the dot. */
+/* The opening: the cover is an eye. It looks left and right, sees the reader, blinks twice,
+   goes wide, squeezes, and bursts from the dot. */
+.bloom{--go:2.75s}
 .jacket{display:none;position:absolute;left:50%;top:50%;width:calc(2250*var(--z));height:calc(2775*var(--z));margin:calc(-1387.5*var(--z)) 0 0 calc(-1125*var(--z));transform-origin:50% 63%;pointer-events:none}
 .bloom .jacket{display:block}
 .paper{background:var(--cream);border-radius:3px;box-shadow:0 calc(90*var(--z)) calc(220*var(--z)) #02135aaa,0 2px 6px #02135a66}
 .letters img{position:absolute;left:0;top:4.3243%;width:100%;height:auto}.letters img:last-child{top:85.4054%}
-.bloom .hero{--go:1.35s;--drop:calc(360.5*var(--z))}
+.bloom .hero{--drop:calc(360.5*var(--z))}
 .bloom .paper{animation:hold var(--go) ease-in,zoom .75s var(--go) cubic-bezier(.5,0,.2,1) forwards}
 .bloom .letters{animation:hold var(--go) ease-in,away .5s var(--go) cubic-bezier(.45,0,.6,1) forwards}
-@keyframes hold{0%,76%{transform:none}100%{transform:scale(.965)}}
+@keyframes hold{0%,88%{transform:none}100%{transform:scale(.965)}}
 @keyframes zoom{0%{transform:scale(.965)}99%{visibility:visible}100%{transform:scale(2.6);visibility:hidden}}
 @keyframes away{0%{transform:scale(.965);opacity:1}55%{opacity:1}100%{transform:scale(3.4);opacity:0}}
-.bloom .flood{animation:dot var(--go) ease-in backwards,flood .85s var(--go) cubic-bezier(.5,0,.15,1) backwards}
-@keyframes dot{0%,76%{clip-path:circle(calc(42*var(--z)) at 50% calc(50% + var(--drop)));background:#141414}100%{clip-path:circle(calc(28*var(--z)) at 50% calc(50% + var(--drop)));background:#141414}}
-@keyframes flood{0%{clip-path:circle(calc(28*var(--z)) at 50% calc(50% + var(--drop)));background:#141414}16%{background:var(--blue)}100%{clip-path:circle(150vmax at 50% calc(50% + var(--drop)))}}
+.bloom .flood{animation:dot var(--go) ease-in-out backwards,flood .85s var(--go) cubic-bezier(.5,0,.15,1)}
+@keyframes dot{0%,11%{clip-path:ellipse(calc(42*var(--z)) calc(42*var(--z)) at calc(50% + 0*var(--z)) calc(50% + var(--drop)));background:#141414}17%,29%{clip-path:ellipse(calc(40*var(--z)) calc(42*var(--z)) at calc(50% + -64*var(--z)) calc(50% + var(--drop)))}36%,48%{clip-path:ellipse(calc(40*var(--z)) calc(42*var(--z)) at calc(50% + 64*var(--z)) calc(50% + var(--drop)))}54%,57%{clip-path:ellipse(calc(42*var(--z)) calc(42*var(--z)) at calc(50% + 0*var(--z)) calc(50% + var(--drop)))}59.5%{clip-path:ellipse(calc(48*var(--z)) calc(5*var(--z)) at calc(50% + 0*var(--z)) calc(50% + var(--drop)))}62%,64%{clip-path:ellipse(calc(42*var(--z)) calc(42*var(--z)) at calc(50% + 0*var(--z)) calc(50% + var(--drop)))}66.5%{clip-path:ellipse(calc(48*var(--z)) calc(5*var(--z)) at calc(50% + 0*var(--z)) calc(50% + var(--drop)))}69%{clip-path:ellipse(calc(42*var(--z)) calc(42*var(--z)) at calc(50% + 0*var(--z)) calc(50% + var(--drop)))}75%,88%{clip-path:ellipse(calc(56*var(--z)) calc(56*var(--z)) at calc(50% + 0*var(--z)) calc(50% + var(--drop)))}100%{clip-path:ellipse(calc(26*var(--z)) calc(26*var(--z)) at calc(50% + 0*var(--z)) calc(50% + var(--drop)));background:#141414}}
+@keyframes flood{0%{clip-path:ellipse(calc(26*var(--z)) calc(26*var(--z)) at calc(50% + 0*var(--z)) calc(50% + var(--drop)));background:#141414}16%{background:var(--blue)}100%{clip-path:ellipse(150vmax 150vmax at 50% calc(50% + var(--drop)))}}
+/* The inner braces turn further than the outer ones, as the front of an eye does. */
+.bloom .pair{--g:calc((6 - var(--d))*8*var(--z));animation:gaze var(--go) ease-in-out}
+@keyframes gaze{0%,11%{translate:0}18%,29%{translate:calc(var(--g)*-1)}37%,48%{translate:var(--g)}55%,57%{translate:0;scale:1}59.5%{scale:1 .8}62%,64%{scale:1}66.5%{scale:1 .8}69%{scale:1}75%,88%{scale:1.045}100%{scale:1}}
 .bloom .tunnel{animation:settle .9s var(--go) cubic-bezier(.3,0,.1,1) backwards}
 @keyframes settle{from{translate:0 var(--drop);rotate:0deg}}
-.bloom .tunnel svg{animation:closed var(--go) ease-in backwards,petal 1.05s calc(var(--go) + var(--n)*35ms) cubic-bezier(.22,1.18,.32,1) backwards}
-@keyframes closed{0%,76%{transform:translateX(var(--tx)) scale(var(--q));fill:var(--c0)}100%{transform:translateX(calc(var(--tx)*.86)) scale(calc(var(--q)*.86));fill:var(--c0)}}
-@keyframes petal{0%{transform:translateX(calc(var(--tx)*.86)) scale(calc(var(--q)*.86));fill:var(--c0)}30%{fill:var(--c)}}
-.bloom .inside{animation:grow .8s 1.62s cubic-bezier(.2,1.2,.3,1) backwards}
+.bloom .tunnel svg{animation:closed var(--go) ease-in both,petal 1.05s calc(var(--go) + var(--n)*35ms) cubic-bezier(.22,1.18,.32,1) forwards}
+@keyframes closed{0%,88%{transform:translateX(var(--tx)) scale(var(--q));fill:var(--c0)}100%{transform:translateX(calc(var(--tx)*.86)) scale(calc(var(--q)*.86));fill:var(--c0)}}
+@keyframes petal{0%{transform:translateX(calc(var(--tx)*.86)) scale(calc(var(--q)*.86));fill:var(--c0)}30%{fill:var(--c)}100%{transform:none;fill:var(--c)}}
+.bloom .inside{animation:grow .8s calc(var(--go) + .27s) cubic-bezier(.2,1.2,.3,1) backwards}
 @keyframes grow{from{opacity:0;transform:scale(.08)}}
-.bloom .bar{animation:fade .5s 2s backwards}@keyframes fade{from{opacity:0}}
+.bloom .bar{animation:fade .5s calc(var(--go) + .65s) backwards}@keyframes fade{from{opacity:0}}
 @keyframes rise{from{opacity:0;transform:scale(.86)}}
 .inside{position:relative;text-align:center;width:min(58vw,860px);padding:5rem 0 3rem}
 h1{font-size:clamp(1.7rem,4.5vw,4.4rem);line-height:1}
