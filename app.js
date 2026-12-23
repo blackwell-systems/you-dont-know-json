@@ -72,7 +72,14 @@ const show = (card, value, back, wrote = true, odd = "") => {
   v.replaceChildren(...mark(value, odd));
   v.classList.toggle("short", value.length < 5);
   b.textContent = wrote ? "Writes back " : "";
-  if (wrote) b.append(Object.assign(document.createElement("code"), {textContent: back})); else b.textContent = back;
+  if (!wrote) { b.textContent = back; return; }
+  // The written text breaks after a comma, where a reader would break it, and a short piece is never split.
+  const code = document.createElement("code");
+  (back.match(/[^,]*,?/g) || []).filter(Boolean).forEach((piece, i) => {
+    if (i) code.append(document.createElement("wbr"));
+    code.append(Object.assign(document.createElement("span"), {textContent: piece, className: piece.length < 26 ? "whole" : ""}));
+  });
+  b.append(code);
 };
 // Color the text behind the transparent field: names, values, punctuation.
 const escape = t => t.replace(/[&<]/g, c => ({"&": "&amp;", "<": "&lt;"})[c]);
@@ -199,7 +206,7 @@ pin();
 const places = $$('.bar nav a[href^="#"]:not(.pill)');
 
 // Chapters into pages, pages through five themes, and the closed book onto the last screen.
-const tone = $(".tone"), words = $(".themes .say"), items = $$(".parts li"), leaves = $(".leaves"), book = $(".get .book");
+const tone = $(".tone"), words = $(".themes .say"), items = $$(".parts li"), around = $$(".parts h3, .tally, .langs"), leaves = $(".leaves"), book = $(".get .book");
 const colors = {dark: "#071321", "tokyo-night": "#1a1b26", "gruvbox-dark": "#282828", "catppuccin-latte": "#eff1f5", light: "#ffffff"};
 const order = swatches.map(b => b.dataset.t), pages = $$("img", spread), begin = i => .215 + i * .118, smooth = t => t * t * (3 - 2 * t);
 leaves.innerHTML = items.map((_, i) => `<b class="leaf">${i + 1}</b>`).join("");
@@ -226,7 +233,8 @@ function turnOver() {
   const p = here, W = frame.clientWidth, H = frame.clientHeight, reach = Math.hypot(W, H);
   const gather = part(p, .015, .185), leaving = part(p, .845, .985), f = frame.getBoundingClientRect();
   fold.classList.toggle("lifting", gather > 0);
-  items.forEach(li => { li.style.opacity = gather ? 1 - part(gather, .3, .7) : ""; });
+  // The part names and the tally go with the questions, so nothing is left showing round the pages.
+  [...items, ...around].forEach(el => { el.style.opacity = gather ? 1 - part(gather, .3, .7) : ""; });
   // The numbers lift off, grow into pages and land on the open book.
   const small = 32 / (spot.h * .6);
   leaf.forEach((el, i) => {
@@ -261,8 +269,13 @@ function turnOver() {
   turn.style.setProperty("--shut", leaving > 0 && leaving < 1 ? ((1 - smooth(part(leaving, .42, .92))) * -64).toFixed(1) : 0);
   frame.style.visibility = leaving === 1 ? "hidden" : "";
   $(".wrap", frame).classList.toggle("live", p > .2 && !leaving);
-  if (p > 0) places.forEach(a => {
-    if (a.hash !== "#lab") a.toggleAttribute("aria-current", a.hash === (p < .17 ? "#chapters" : "#themes") && leaving < .6);
+  // Back above the start, the chapters keep their dot only while they are still under the middle of the screen,
+  // so a fast trip up the page cannot leave two dots in the menu.
+  const mid = innerHeight * .45, box = p > 0 ? null : items[0].closest("section").getBoundingClientRect();
+  places.forEach(a => {
+    if (a.hash === "#lab") return;
+    a.toggleAttribute("aria-current", p > 0 ? a.hash === (p < .17 ? "#chapters" : "#themes") && leaving < .6
+      : a.hash === "#chapters" && box.top < mid && box.bottom > mid);
   });
 }
 const travel = () => themes.offsetHeight - innerHeight;
@@ -286,11 +299,13 @@ const crease = () => {
   const on = !still.matches && innerHeight >= 600;
   fold.classList.toggle("folding", on);
   if (!on) {
-    for (const el of [frame, tone, spread, words, get, $(".spine"), ...items]) el.style.cssText = "";
+    for (const el of [frame, tone, spread, words, get, $(".spine"), ...items, ...around]) el.style.cssText = "";
     fold.classList.remove("lifting"); turn.style.setProperty("--shut", 0);
     return;
   }
   const chapters = $(".chapters");
+  // The section is stretched to reach the foot of a tall screen while it is held, so measure it unstretched.
+  chapters.style.removeProperty("--stick");
   // Hold the list in the middle of the screen if all of it fits under the menu, or else at its end.
   const list = $(".parts"), room = innerHeight - bar.offsetHeight - list.offsetHeight;
   const start = list.getBoundingClientRect().top - chapters.getBoundingClientRect().top;
