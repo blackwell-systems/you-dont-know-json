@@ -176,7 +176,14 @@ html:not(.js) .jsonly{display:none}html:not(.js) textarea{color:var(--cream)}
 .wiper{display:none}
 .pinned.scene{height:540vh;position:relative;z-index:1}.scene.leaving{pointer-events:none}
 /* The demo waits under the last screen of the scene. The dot opens a window onto it. */
-.lab{position:relative}.pinned+.lab{margin-top:-100vh;margin-top:-100svh;min-height:100vh;padding-top:7.4rem}
+/* The section under a pinned one starts early and is held at the top by the browser itself, so it never lags the scroll.
+   The links go to the mark, where the window has opened. */
+.hold{position:relative}.mark{position:absolute;top:0}
+.pinned+.hold,.folding+.hold{--early:140vh;margin-top:calc(-100vh - var(--early));margin-top:calc(-100svh - var(--early))}
+.pinned+.hold::after,.folding+.hold::after{content:"";display:block;height:var(--early)}
+.pinned+.hold>.mark,.folding+.hold>.mark{top:var(--early)}
+.pinned+.hold>.lab,.folding+.hold>.get{position:sticky;top:0}
+.pinned+.hold>.lab{min-height:100vh;padding-top:7.4rem}
 .drop{display:none}.pinned .drop{display:block;position:absolute;inset:0;background:var(--orange);visibility:hidden}
 .leaving .walker{visibility:hidden}
 .pinned .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--orange)}
@@ -234,7 +241,7 @@ html:not(.js) .jsonly{display:none}html:not(.js) textarea{color:var(--cream)}
 .folding .spread .right{transform:translate(-7%,5%) rotateY(calc(-14deg - var(--turn,0)*1deg)) rotateZ(3deg)}
 .leaf{position:absolute;left:0;top:0;display:grid;place-items:center;border-radius:4px;font-weight:900;letter-spacing:-.06em;line-height:1;color:var(--orange);background:rgb(251 238 214/var(--b,0));box-shadow:0 0 0 1px rgb(19 38 75/calc(var(--b,0)*.18));will-change:transform}
 .lifting .parts li::before{color:transparent}
-.folding+.get{position:relative;margin-top:-100vh;margin-top:-100svh;min-height:100vh;min-height:100svh;display:grid;align-items:center;padding-top:calc(7rem + 66px)}
+.folding+.hold>.get{min-height:100vh;min-height:100svh;display:grid;align-items:center;padding-top:calc(7rem + 66px)}
 .chapters{background:var(--navy);color:var(--cream);padding:7rem 0}
 .chapters h2{max-width:22ch}.chapters h2 span{display:block}
 .parts{display:grid;grid-template-columns:1fr 1fr;gap:3rem 4.5rem;margin-top:3.5rem}
@@ -291,7 +298,7 @@ footer{background:var(--navy);color:#b9c9e6;padding:2.4rem 0;font-size:1rem}foot
   /* Thirty characters to a line, so the first document breaks after a comma and its two amounts sit one above the other. */
   .bench{--pad:clamp(.7rem,50vw - 10.6rem,1.3rem)}.bench .editor,.bench .readers article{padding-inline:var(--pad)}
   @media (max-width:519px){.field{max-width:30.5ch;font:500 1rem var(--mono)}}
-  .pinned+.lab,.folding+.get{padding-top:6.4rem}.why{font-size:1.15rem;line-height:1.5}
+  .pinned+.hold>.lab,.folding+.hold>.get{padding-top:6.4rem}.why{font-size:1.15rem;line-height:1.5}
   .answers button{padding-block:.85em}.reveal{min-height:5.8em}
   body{font-size:1.0625rem}
   .bar{padding:.7rem 1rem}.bar nav a:not(.pill){display:none}

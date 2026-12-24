@@ -249,16 +249,16 @@ function draw() {
   if (sweeps[1] < .22) three.classList.add("found"); else if (sweeps[1] > .75) three.classList.remove("found");
 }
 // The dot leaps from the end of the road to the middle of the screen, swells, and opens.
-const drop = $(".drop"), walker = $(".walker"), lab = $(".lab");
+const drop = $(".drop"), walker = $(".walker"), lab = $(".lab"), tryIt = $('.bar a[href="#lab"]');
 const mix = (a, b, t) => a + (b - a) * t;
 function leave() {
   const t = part(at, .81, .985), W = stage.clientWidth, H = stage.clientHeight, on = t > 0;
   scene.classList.toggle("leaving", on);
   drop.style.visibility = on && t < 1 ? "visible" : "hidden";
   stage.style.visibility = t === 1 ? "hidden" : "";
-  // Hold the demo still behind the window until the page has caught up with it.
-  const below = scene.getBoundingClientRect().bottom - innerHeight;
-  lab.style.transform = on && below > 0 ? `translateY(${-below}px)` : "";
+  // The demo waits behind the scene, so its dot in the menu lights only when the window is open.
+  const mid = innerHeight * .45;
+  tryIt.toggleAttribute("aria-current", t > .6 && lab.getBoundingClientRect().bottom > mid);
   if (!on) { stage.style.maskImage = ""; return; }
   const box = walker.getBoundingClientRect(), frame = stage.getBoundingClientRect(), small = box.width / 2;
   const go = part(t, 0, .36), ease = go * go * (3 - 2 * go), reach = Math.hypot(W, H) / 2 + 40;
@@ -343,8 +343,6 @@ function turnOver() {
   wear(order[now && flood < .5 ? now - 1 : now]);
   const shut = smooth(part(leaving, 0, .4)), quarter = now ? (flood < .5 ? flood : 1 - flood) * 2 * 82 : 0;
   // At the end the book closes to a line, and the line turns round as the real one.
-  const below = fold.getBoundingClientRect().bottom - innerHeight;
-  get.style.transform = leaving && below > 0 ? `translateY(${-below}px)` : "";
   const goal = book.getBoundingClientRect(), gx = goal.x + goal.width / 2 - f.x, gy = goal.y + goal.height / 2 - f.y;
   const enter = part(p, .165, .215);
   words.style.cssText = `opacity:${enter * (1 - part(leaving, 0, .22))};transform:translateX(${((1 - smooth(enter)) * -60).toFixed(1)}px)`;
@@ -426,10 +424,11 @@ addEventListener("pointermove", e => {
   pupil.style.translate = `${(dx / far * 62 * pull).toFixed(1)}px ${(dy / far * 120 * pull).toFixed(1)}px`;
 }, {passive: true});
 for (const id of ["#lab", "#themes", "#chapters"]) new IntersectionObserver(([{isIntersecting}]) => {
+  if (id === "#lab" && scene.classList.contains("pinned")) return;
   if (id !== "#lab" && (here > 0 || (id === "#themes" && fold.classList.contains("folding")))) return;
   const link = places.find(a => a.hash === id);
   if (isIntersecting) link.setAttribute("aria-current", "true"); else link.removeAttribute("aria-current");
-}, {rootMargin: "-45% 0px -50% 0px"}).observe($(id));
+}, {rootMargin: "-45% 0px -50% 0px"}).observe($(id === "#lab" ? ".lab" : id));
 
 $(".code").addEventListener("click", async e => {
   const b = e.currentTarget;
