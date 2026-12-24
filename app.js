@@ -44,24 +44,29 @@ $$(".answers button").forEach((b, _, all) => b.addEventListener("click", () => {
 }));
 
 // Recorded answers: Python 3.12.9 (json.loads, json.dumps) and SQLite 3.47.1 (->>, json).
+// odd names the one reader that differs from the other two, or "none" when no two agree.
 const cases = [
-  {name: "The repeated name", key: "amount", text: '{"order":"A-1042","amount":10,"amount":1000}',
+  {name: "The repeated name", key: "amount", text: '{"order":"A-1042","amount":10,"amount":1000}', odd: "sq",
     py: ["1000", '{"order": "A-1042", "amount": 1000}'], sq: ["10", '{"order":"A-1042","amount":10,"amount":1000}'],
     why: "The standard says names should be unique, not that they must be. If one program approves a refund and another pays it, the difference is $990. Chapter 1 shows how to catch it."},
-  {name: "The long ID", key: "id", text: '{"id":9007199254740993}',
+  {name: "The long ID", key: "id", text: '{"id":9007199254740993}', odd: "js",
     py: ["9007199254740993", '{"id": 9007199254740993}'], sq: ["9007199254740993", '{"id":9007199254740993}'],
     why: "JavaScript stores every JSON number as a double, so the last digit becomes a 2, with no warning. That can be somebody else’s account. Chapter 1 shows where the limit is."},
-  {name: "The one that isn’t", key: "rate", text: '{"rate":1.0}',
+  {name: "Not a number", key: "score", text: '{"score":NaN}', odd: "none",
+    py: ["nan", '{"score": NaN}'], sq: ["null", '{"score":null}'],
+    why: "This one is not JSON. Your browser refuses it. Python accepts it by default, and writes it back out for the next program to choke on. SQLite turns it into null and carries on."},
+  {name: "The one that isn’t", key: "rate", text: '{"rate":1.0}', odd: "js",
     py: ["1.0", '{"rate": 1.0}'], sq: ["1.0", '{"rate":1.0}'],
     why: "Same number, different text. JavaScript writes back 1, so a signature over the original bytes no longer matches. Chapter 8 explains what to sign instead."},
-  {name: "The huge number", key: "distance", text: '{"distance":1e400}',
-    py: ["inf", '{"distance": Infinity}'], sq: ["Inf", '{"distance":1e400}'],
-    why: "The text is valid JSON. JavaScript reads Infinity and writes back null. Python writes Infinity, which is not JSON at all."},
-  {name: "Not a number", key: "score", text: '{"score":NaN}',
-    py: ["nan", '{"score": NaN}'], sq: [null, "Not valid JSON"],
-    why: "This one is not JSON. Your browser and SQLite refuse it. Python accepts it by default, and writes it back out for the next program to choke on."}
+  {name: "The trailing comma", key: "retries", text: '{"retries":3,}', odd: "sq",
+    py: [null, "Expecting property name enclosed in double quotes: line 1 column 14 (char 13)"], sq: ["3", '{"retries":3}'],
+    why: "Not JSON either: the grammar has no trailing comma. Your browser and Python refuse it. SQLite also reads JSON5, so it takes the comma and answers 3."}
 ];
 const text = $("#text"), cards = {js: $("[data-r=js]"), py: $("[data-r=py]"), sq: $("[data-r=sq]")};
+const who = {js: "JavaScript", py: "Python", sq: "SQLite"};
+const bench = $(".bench"), ask = $(".ask"), onward = $(".onward"), result = $(".result");
+// What the visitor called for each document: a reader, "none", or "skip" when they looked without calling it.
+const calls = new Map();
 let current = cases[0];
 // Point at the characters that only this reader got differently.
 const mark = (value, odd) => !odd || odd.length !== value.length ? [value] : [...value].map((c, i) =>
@@ -71,6 +76,7 @@ const show = (card, value, back, wrote = true, odd = "") => {
   if (v.textContent !== value) { card.classList.remove("bump"); void card.offsetWidth; card.classList.add("bump"); }
   v.replaceChildren(...mark(value, odd));
   v.classList.toggle("short", value.length < 5);
+  v.classList.toggle("long", value.length > 10);
   b.textContent = wrote ? "Writes back " : "";
   if (!wrote) { b.textContent = back; return; }
   // The written text breaks after a comma, where a reader would break it, and a short piece is never split.
@@ -87,34 +93,114 @@ const paint = () => {
   $(".paint").innerHTML = escape(text.value).replace(/("(?:[^"\\\n]|\\.)*")(\s*:)?|[-\w.+]+/g, (all, string, colon) =>
     string ? (colon ? `<b>${string}</b>${colon}` : `<u>${string}</u>`) : `<i>${all}</i>`) + "\u200b";
 };
+const picks = Object.keys(cards).map(r => {
+  const b = Object.assign(document.createElement("button"), {type: "button", className: "pick", textContent: `Pick ${who[r]}`});
+  b.dataset.pick = r;
+  cards[r].append(b);
+  return b;
+}).concat($(".pick.none"));
 function run() {
   paint();
-  const original = text.value.trim() === current.text;
+  const original = text.value.trim() === current.text, call = calls.get(current), covered = !call;
+  bench.classList.toggle("covered", covered);
+  for (const r in cards) cards[r].classList.toggle("odd", !covered && original && current.odd === r);
+  [...picks, $(".showme")].forEach(b => { b.hidden = !covered; });
+  // After the last document the same button carries the score and leads to the card below.
+  const {done, called, right} = score();
+  onward.hidden = covered || (done && !called);
+  onward.textContent = done ? `Your score: ${right} of ${cases.length}` : "Next document";
+  buttons.forEach((b, i) => {
+    const said = calls.get(cases[i]);
+    b.className = !said ? "" : said === "skip" ? "seen" : said === cases[i].odd ? "right" : "wrong";
+    $(".state", b).textContent = !said ? "" : said === "skip" ? ", seen" : said === cases[i].odd ? ", called right" : ", called wrong";
+  });
+  if (covered) {
+    for (const r in cards) { cards[r].classList.remove("stale", "bump"); show(cards[r], "?", "", false); }
+    ask.textContent = "Pick the odd one out.";
+    $(".why").textContent = "";
+    return;
+  }
+  const answer = current.odd === "none" ? "All three differ." : `${who[current.odd]} is the odd one out.`;
+  ask.textContent = !original ? "Your own document." : call === "skip" ? answer : call === current.odd ? `Right. ${answer}` : `No. ${answer}`;
   try {
     const value = JSON.parse(text.value);
     const own = value !== null && typeof value === "object" && Object.hasOwn(value, current.key);
     const read = own ? value[current.key] : value;
-    show(cards.js, typeof read === "number" ? String(read) : JSON.stringify(read), JSON.stringify(value), true, original && current.py[0] === current.sq[0] ? current.py[0] : "");
+    // A long value of the visitor's own is cut short in the large type; what is written back shows all of it.
+    const said = typeof read === "number" ? String(read) : JSON.stringify(read);
+    show(cards.js, said.length > 16 ? `${said.slice(0, 15)}…` : said, JSON.stringify(value), true, original && current.py[0] === current.sq[0] ? current.py[0] : "");
   } catch (error) {
     show(cards.js, "Refused", error.message, false);
   }
-  for (const who of ["py", "sq"]) {
-    const card = cards[who], [value, back] = current[who];
+  for (const r of ["py", "sq"]) {
+    const card = cards[r], [value, back] = current[r];
     card.classList.toggle("stale", !original);
     if (original) show(card, value ?? "Refused", back, value !== null);
     else show(card, value ?? "Refused", "Recorded for the original text. Yours is different.", false);
   }
   $(".why").textContent = original ? current.why : "You’re off the map: only JavaScript is reading your text. Pick a document above to bring the others back.";
 }
-const buttons = cases.map(c => {
-  const b = Object.assign(document.createElement("button"), {type: "button", textContent: c.name});
-  b.addEventListener("click", () => { current = c; text.value = c.text; press(buttons, b); run(); });
+// The score, once every document has been opened and at least one was called.
+const score = () => {
+  const called = cases.filter(c => calls.has(c) && calls.get(c) !== "skip");
+  return {done: cases.every(c => calls.has(c)), called: called.length, right: called.filter(c => calls.get(c) === c.odd).length};
+};
+const tally = () => {
+  const {done, called, right} = score();
+  if (!done || !called || !result.hidden) return;
+  $(".total b").textContent = right;
+  $(".verdict").textContent = right === cases.length ? "A clean sheet. The free chapter is where it gets harder."
+    : right > 2 ? "Close. The free chapter explains most of these." : "The three programs can’t agree either. The free chapter explains why.";
+  result.dataset.right = right;
+  result.hidden = false;
+  // The page below has moved down, so the pinned sections measure themselves again.
+  dispatchEvent(new Event("resize"));
+};
+const settle = said => {
+  if (calls.has(current)) return;
+  calls.set(current, said);
+  run();
+  tally();
+};
+const go = c => { current = c; text.value = c.text; press(buttons, buttons[cases.indexOf(c)]); $(".named").textContent = c.name; run(); };
+const buttons = cases.map((c, i) => {
+  const b = Object.assign(document.createElement("button"), {type: "button"});
+  b.innerHTML = `<span class="vh">Document </span>${i + 1}<span class="vh">: ${c.name}</span><span class="vh state"></span>`;
+  b.addEventListener("click", () => go(c));
   return b;
 });
-$(".cases").append(...buttons);
-press(buttons, buttons[0]);
-text.addEventListener("input", run);
-run();
+$(".cases").append(...buttons, Object.assign(document.createElement("p"), {className: "named"}));
+picks.forEach(b => b.addEventListener("click", () => {
+  settle(b.dataset.pick);
+  (onward.hidden ? text : onward).focus({preventScroll: true});
+}));
+$(".showme").addEventListener("click", () => { settle("skip"); (onward.hidden ? text : onward).focus({preventScroll: true}); });
+onward.addEventListener("click", () => {
+  if (!result.hidden) {
+    result.scrollIntoView({block: "center", behavior: still.matches ? "auto" : "smooth"});
+    return $(".taste").focus({preventScroll: true});
+  }
+  const from = cases.indexOf(current);
+  go(cases.find((c, i) => i > from && !calls.has(c)) || cases.find(c => !calls.has(c)));
+  picks[0].focus({preventScroll: true});
+});
+// Anyone who edits the text before calling it has looked.
+text.addEventListener("input", () => { if (calls.has(current)) run(); else settle("skip"); });
+$(".call").hidden = false;
+go(cases[0]);
+
+// Sharing the score goes through the phone's own share sheet, or else the clipboard. Nothing is sent from here.
+const share = $(".share"), link = $("link[rel=canonical]").href;
+if (!navigator.share && !navigator.clipboard) share.hidden = true;
+share.addEventListener("click", async () => {
+  const words = `I called ${result.dataset.right} of 5 on You Don’t Know JSON: five small documents that JavaScript, Python and SQLite read differently.`;
+  try {
+    if (navigator.share) return await navigator.share({text: words, url: link});
+    await navigator.clipboard.writeText(`${words} ${link}`);
+  } catch { return; }
+  share.textContent = "Copied, paste it anywhere";
+  setTimeout(() => { share.textContent = "Share your score"; }, 1800);
+});
 
 // The book's own pages. The chosen theme floods in from its name.
 const themes = $(".themes"), spread = $(".spread"), swatches = $$(".swatches button");
@@ -206,7 +292,7 @@ pin();
 const places = $$('.bar nav a[href^="#"]:not(.pill)');
 
 // Chapters into pages, pages through five themes, and the closed book onto the last screen.
-const tone = $(".tone"), words = $(".themes .say"), items = $$(".parts li"), around = $$(".parts h3, .tally, .langs"), leaves = $(".leaves"), book = $(".get .book");
+const parts = $(".parts"), tone = $(".tone"), words = $(".themes .say"), items = $$(".parts li"), around = $$(".parts h3, .hint, .tally, .langs"), leaves = $(".leaves"), book = $(".get .book");
 const colors = {dark: "#071321", "tokyo-night": "#1a1b26", "gruvbox-dark": "#282828", "catppuccin-latte": "#eff1f5", light: "#ffffff"};
 const order = swatches.map(b => b.dataset.t), pages = $$("img", spread), begin = i => .215 + i * .118, smooth = t => t * t * (3 - 2 * t);
 leaves.innerHTML = items.map((_, i) => `<b class="leaf">${i + 1}</b>`).join("");
@@ -233,6 +319,8 @@ function turnOver() {
   const p = here, W = frame.clientWidth, H = frame.clientHeight, reach = Math.hypot(W, H);
   const gather = part(p, .015, .185), leaving = part(p, .845, .985), f = frame.getBoundingClientRect();
   fold.classList.toggle("lifting", gather > 0);
+  // Once the questions have faded they can no longer be reached or pressed.
+  if (parts.inert !== gather > .3) parts.inert = gather > .3;
   // The part names and the tally go with the questions, so nothing is left showing round the pages.
   [...items, ...around].forEach(el => { el.style.opacity = gather ? 1 - part(gather, .3, .7) : ""; });
   // The numbers lift off, grow into pages and land on the open book.
@@ -300,7 +388,7 @@ const crease = () => {
   fold.classList.toggle("folding", on);
   if (!on) {
     for (const el of [frame, tone, spread, words, get, $(".spine"), ...items, ...around]) el.style.cssText = "";
-    fold.classList.remove("lifting"); turn.style.setProperty("--shut", 0);
+    fold.classList.remove("lifting"); turn.style.setProperty("--shut", 0); parts.inert = false;
     return;
   }
   const chapters = $(".chapters");
@@ -322,6 +410,12 @@ new IntersectionObserver((list, me) => { if (list[0].isIntersecting) { me.discon
 // The section starts as the chapters, so its link goes to the point where the book is open.
 $$('a[href="#themes"]').forEach(a => a.addEventListener("click", e => { if (fold.classList.contains("folding")) { e.preventDefault(); visit(0); } }));
 if (location.hash === "#themes") addEventListener("load", () => setTimeout(() => { if (fold.classList.contains("folding")) visit(0); }, 60));
+
+// A question gives a taste of its answer in place of the chapter's title. Hovering shows it too; a press keeps it.
+$$(".parts li button").forEach(b => {
+  b.setAttribute("aria-expanded", "false");
+  b.addEventListener("click", () => b.setAttribute("aria-expanded", b.closest("li").classList.toggle("open")));
+});
 
 // The eye in the corner watches the pointer, and a dot marks where the reader is.
 const pupil = $(".brand circle");

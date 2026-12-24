@@ -24,7 +24,7 @@
 <link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="img/cover-title.webp" as="image" fetchpriority="high">
 <link rel="preload" href="img/cover-author.webp" as="image">
-<link rel="stylesheet" href="style.css?v=25">
+<link rel="stylesheet" href="style.css?v=26">
 <script>
 // A refresh starts again at the cover. Coming back from another page keeps the reader's place.
 {
@@ -120,10 +120,14 @@
 <section class="lab" id="lab" aria-labelledby="lab-title">
   <div class="wrap">
     <h2 id="lab-title">Five small documents. Pick a fight.</h2>
-    <p class="lead">Choose one, or edit the text. JavaScript runs live in your browser. The Python and SQLite answers were recorded from the real programs.</p>
+    <p class="lead">Three programs read each one. <span class="jsonly">Call the odd one out before you look.</span></p>
     <div class="cases" role="group" aria-label="Choose a document"></div>
     <div class="bench">
       <label class="editor"><span class="name">The document</span><span class="field"><code class="paint" aria-hidden="true"></code><textarea id="text" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off">{"order":"A-1042","amount":10,"amount":1000}</textarea></span></label>
+      <div class="call" hidden>
+        <p class="ask" role="status">Pick the odd one out.</p>
+        <p class="moves"><button type="button" class="pick none" data-pick="none">All three differ</button> <button type="button" class="showme">Just show me</button> <button type="button" class="onward" hidden>Next document</button></p>
+      </div>
       <div class="readers" aria-live="polite">
         <article data-r="js"><h3>JavaScript</h3><p class="how">Live, in this browser</p><p class="value">1000</p><p class="back"></p></article>
         <article data-r="py"><h3>Python</h3><p class="how">Recorded, 3.12.9</p><p class="value">1000</p><p class="back"></p></article>
@@ -131,6 +135,13 @@
       </div>
     </div>
     <p class="why"></p>
+    <div class="result" hidden>
+      <p class="total"><b>0</b> of 5</p>
+      <div class="after">
+        <p class="verdict"></p>
+        <p class="steps"><a class="taste" href="sample/you-dont-know-json-sample.pdf">Read chapter 1 free</a> <button type="button" class="share">Share your score</button></p>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -140,27 +151,29 @@
     <h2 id="chapters-title">Fourteen chapters. <span>Each one answers a question you’ve probably dodged.</span></h2>
     <div class="parts">
       <div><h3>Part I: The JSON Ecosystem</h3>
+      <p class="hint">Pick a question for a taste of its answer.</p>
       <ol>
-        <li><span>What did the parser throw away?</span>Why JSON Became a Boundary</li>
-        <li><span>Which reader breaks when you add a field?</span>Composing Systems Around JSON</li>
-        <li><span>Who checks that a document makes sense?</span>JSON Schema and the Art of Validation</li>
-        <li><span>Why is my JSON index being ignored?</span>Persisting and Querying JSON</li>
-        <li><span>When is a binary format worth it?</span>Choosing a Wire Representation</li>
-        <li><span>What if the reply never comes?</span>JSON-RPC and Remote Operation Contracts</li>
-        <li><span>How do you resume a half-read file?</span>JSON Lines and Bounded Record Streams</li>
-        <li><span>Would your code accept a forged token?</span>Security at the Boundaries</li>
-        <li><span>What did we rebuild after leaving XML?</span>Lessons from the JSON Revolution</li>
+        <li><span><button type="button">What did the parser throw away?</button></span><cite>Why JSON Became a Boundary</cite><p>The first amount. Python kept the last and raised no error.</p></li>
+        <li><span><button type="button">Which reader breaks when you add a field?</button></span><cite>Composing Systems Around JSON</cite><p>The one written to reject any name it doesn’t know.</p></li>
+        <li><span><button type="button">Who checks that a document makes sense?</button></span><cite>JSON Schema and the Art of Validation</cite><p>Not <code>format</code>: by default an invalid UUID passes as a string.</p></li>
+        <li><span><button type="button">Why is my JSON index being ignored?</button></span><cite>Persisting and Querying JSON</cite><p>Index the exact expression you filter on. SCAN becomes SEARCH.</p></li>
+        <li><span><button type="button">When is a binary format worth it?</button></span><cite>Choosing a Wire Representation</cite><p>MessagePack saved 261 KB raw, and 34 bytes after gzip.</p></li>
+        <li><span><button type="button">What if the reply never comes?</button></span><cite>JSON-RPC and Remote Operation Contracts</cite><p>The write happened or it didn’t. A timeout looks the same.</p></li>
+        <li><span><button type="button">How do you resume a half-read file?</button></span><cite>JSON Lines and Bounded Record Streams</cite><p>At the byte after the last committed record, in the same file.</p></li>
+        <li><span><button type="button">Would your code accept a forged token?</button></span><cite>Security at the Boundaries</cite><p>It would if the header picks the check. <code>"alg":"none"</code> needs no key.</p></li>
+        <li><span><button type="button">What did we rebuild after leaving XML?</button></span><cite>Lessons from the JSON Revolution</cite><p>Schemas, paths, transforms, remote calls and signatures.</p></li>
       </ol></div>
       <div><h3>Part II: Building with JSON</h3>
       <ol start="10">
-        <li><span>Why did YAML turn Norway into false?</span>Human-Friendly Configuration</li>
-        <li><span>Who overwrote whose edit?</span>API Design with JSON</li>
-        <li><span>Was that event counted twice?</span>JSON in Data Pipelines</li>
-        <li><span>Can this test actually fail?</span>Testing JSON Systems</li>
-        <li><span>When should you use something else?</span>Beyond JSON: Choosing What Comes Next</li>
+        <li><span><button type="button">Why did YAML turn Norway into false?</button></span><cite>Human-Friendly Configuration</cite><p>PyYAML reads a bare <code>no</code> as a boolean. Quoted, it is a string.</p></li>
+        <li><span><button type="button">Who overwrote whose edit?</button></span><cite>API Design with JSON</cite><p>Nobody, with If-Match: a stale edit gets 412 and changes nothing.</p></li>
+        <li><span><button type="button">Was that event counted twice?</button></span><cite>JSON in Data Pipelines</cite><p>The demo imports seven records twice. The second run reads none.</p></li>
+        <li><span><button type="button">Can this test actually fail?</button></span><cite>Testing JSON Systems</cite><p>Weaken the schema on purpose. If the suite still passes, no.</p></li>
+        <li><span><button type="button">When should you use something else?</button></span><cite>Beyond JSON: Choosing What Comes Next</cite><p>When a frame holds 24 bytes: JSON needs 33, CBOR needs 18.</p></li>
       </ol>
       <p class="tally"><span><b>588</b> pages</span> <span><b>118</b> diagrams</span> <span><b>339</b> listings</span></p>
-      <p class="langs">Working code in Python, JavaScript, Go and SQL, <a href="https://github.com/blackwell-systems/you-dont-know-json">free on GitHub</a>.</p></div>
+      <p class="langs">Working code in Python, JavaScript, Go and SQL, <a href="https://github.com/blackwell-systems/you-dont-know-json">free on GitHub</a>.</p>
+      <p class="langs">The introduction and chapter 1 are free too: <a href="sample/you-dont-know-json-sample.pdf">PDF</a> or <a href="sample/you-dont-know-json-sample.epub" download>EPUB</a>.</p></div>
     </div>
   </div>
 </section>
@@ -198,6 +211,6 @@
 </main>
 
 <footer><div class="wrap"><p>By Dayna Blackwell, who also wrote <a href="https://blackwellsystems.gumroad.com/l/go-agents">Building AI Agents in Go</a> and <a href="https://blackwellsystems.gumroad.com/l/go-standard-library">The Go Standard Library</a>.</p><p>© 2026 Dayna Blackwell. <a href="https://github.com/blackwell-systems/you-dont-know-json/issues">Report a mistake</a></p></div></footer>
-<script src="app.js?v=25"></script>
+<script src="app.js?v=26"></script>
 </body>
 </html>

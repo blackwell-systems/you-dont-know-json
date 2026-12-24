@@ -92,9 +92,14 @@ h1 b{display:block;font-size:2.75em;font-weight:900;line-height:.86;letter-spaci
 
 .lab{background:var(--cream);padding:5rem 0}
 .lead{max-width:44rem;margin:1rem 0 1.6rem;text-wrap:pretty}
-.cases{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:-1px}
-.cases button{font:700 1rem/1 Figtree,sans-serif;color:var(--navy);background:none;border:2px solid var(--navy);border-radius:99px;padding:.65rem 1.1rem;cursor:pointer;transition:background .2s,color .2s}
-.cases button:hover{background:#fff}.cases button[aria-pressed=true]{background:var(--navy);color:var(--cream)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* The five documents are five dots. A dot fills when its document has been called. */
+.cases{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}
+.cases button{font:800 1.1rem/1 Figtree,sans-serif;color:var(--navy);background:none;border:2px solid var(--navy);border-radius:50%;width:2.9rem;height:2.9rem;padding:0;cursor:pointer;transition:background .2s,color .2s,transform .3s cubic-bezier(.3,1.7,.5,1)}
+.cases button:hover{background:#fff}.cases button[aria-pressed=true]{background:var(--navy);color:var(--cream);transform:scale(1.14)}
+.cases .right{background:var(--orange)}.cases .wrong{background:var(--red);border-color:var(--red);color:var(--cream)}.cases .seen{border-style:dashed}
+.cases .right[aria-pressed=true],.cases .wrong[aria-pressed=true]{box-shadow:0 0 0 3px var(--cream),0 0 0 5px var(--navy);color:var(--navy);background:var(--orange);border-color:var(--navy)}.cases .wrong[aria-pressed=true]{background:var(--red);color:var(--cream)}
+.named{font-weight:800;font-size:1.25rem;letter-spacing:-.02em;margin-left:.5rem}
 .bench{margin-top:1.4rem;color:var(--cream)}
 .editor{display:block;padding:1.4rem 1.6rem 1.3rem;background:var(--navy);border-radius:1.2rem 1.2rem 0 0;cursor:text}
 .field{display:grid}.field>*{grid-area:1/1;margin:0;padding:0;font:500 clamp(1rem,2.1vw,1.55rem)/1.5 var(--mono);letter-spacing:0;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-all;line-break:anywhere;min-height:3em}
@@ -115,6 +120,39 @@ textarea::selection{background:#f5811266;color:transparent}
 .readers .stale{opacity:.38}
 .bump .value{animation:bump .45s var(--out)}@keyframes bump{from{transform:translateY(.5em);opacity:0}}
 .why{max-width:50rem;margin-top:1.6rem;font-size:1.25rem;font-weight:500;min-height:4.8em;text-wrap:pretty}
+
+/* The contest. The answers stay covered until the visitor has named the reader that differs. */
+.call{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.7rem 1.5rem;background:var(--navy);padding:0 1.6rem 1.1rem;margin-top:-1px;min-height:4.4rem}
+html:not(.js) .jsonly{display:none}html:not(.js) textarea{color:var(--cream)}
+.ask{font-weight:800;font-size:clamp(1.25rem,2vw,1.6rem);letter-spacing:-.02em;line-height:1.2}
+.moves{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.2rem}
+.pick,.onward,.share,.taste{font:800 1.05rem/1 Figtree,sans-serif;color:var(--navy);background:var(--cream);border:0;border-radius:.6rem;padding:.8em 1.15em;cursor:pointer;box-shadow:0 4px 0 #0a1630;transition:transform .25s var(--out),box-shadow .25s var(--out),background .2s}
+.pick:hover,.onward:hover,.share:hover,.taste:hover{transform:translateY(-2px);box-shadow:0 6px 0 #0a1630;background:#fff}.pick:active,.onward:active,.share:active,.taste:active{transform:translateY(3px);box-shadow:0 1px 0 #0a1630}
+.onward,.taste{background:var(--orange)}.taste{display:inline-block;text-decoration:none}
+.showme{font:600 1rem/1 Figtree,sans-serif;color:#b9c9e6;background:none;border:0;padding:.5em 0;cursor:pointer;text-decoration:underline;text-underline-offset:.2em}.showme:hover{color:var(--cream)}
+[hidden]{display:none!important}
+.readers article{position:relative}
+.readers .pick{box-shadow:0 4px 0 var(--navy);position:static}.readers .pick::after{content:"";position:absolute;inset:0}.readers .pick:hover{box-shadow:0 6px 0 var(--navy)}.readers .pick:focus-visible,.onward:focus-visible,.taste:focus-visible{outline-color:var(--navy)}.call :focus-visible,.result :focus-visible{outline-color:var(--cream)}
+.js .editor{padding-bottom:.7rem}
+@media (min-width:861px){.readers .value{height:4.3rem;margin-top:.9rem}.readers article{padding-top:1.3rem;padding-bottom:1.5rem}}
+.covered .back{display:none}.covered .pick{margin-top:.15rem}
+.covered article:hover .value{transform:scale(1.12) rotate(-5deg)}.covered .value{transform-origin:20% 80%;transition:transform .35s cubic-bezier(.3,1.7,.5,1)}
+.readers .odd h3::after{content:"odd one out";display:inline-block;vertical-align:.18em;margin-left:.6rem;font-size:.8rem;font-weight:800;letter-spacing:.01em;line-height:1;padding:.32em .6em;border-radius:99px;background:var(--navy);color:var(--cream);animation:tag .4s .25s cubic-bezier(.3,1.7,.5,1) backwards}@keyframes tag{from{transform:scale(0)}}
+.result{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:1rem 2.6rem;margin-top:1.8rem;padding:1.8rem 2.2rem;border-radius:1.2rem;background:var(--navy);color:var(--cream);animation:rise .6s var(--out)}
+.total{font-weight:800;font-size:1.5rem;letter-spacing:-.02em;white-space:nowrap}.total b{font-weight:900;font-size:clamp(5rem,10vw,8rem);line-height:.8;letter-spacing:-.06em;color:var(--orange);margin-right:.08em}
+.verdict{font-weight:700;font-size:clamp(1.25rem,2vw,1.6rem);line-height:1.25;letter-spacing:-.015em;text-wrap:balance}
+.steps{display:flex;flex-wrap:wrap;gap:.8rem 1rem;margin-top:1.1rem}
+@media (max-width:860px){
+  /* The long ID and its marked digit stay on one line. */
+  .lab .readers .value{display:block;align-self:center}.lab .readers .value:not(.short){font-size:1.1rem}
+  .lab .call{padding:0 var(--pad) 1.1rem}.lab .ask{flex-basis:100%}
+  .lab .covered article{align-items:center}.lab .covered .value,.lab .covered .how{display:none}.lab .covered .readers .pick{grid-column:2;grid-row:1/3;margin:0}
+  .lab .readers .odd h3::after{margin-left:.45rem}
+  /* A long value takes a line of its own, so the name and its badge stay together. */
+  .lab .readers .value.long{grid-column:1/3;grid-row:auto;justify-content:start;text-align:left;max-width:none;margin:.5rem 0 0;font-size:1.3rem}
+  .lab .result{grid-template-columns:1fr;padding:1.5rem var(--pad,1.3rem);gap:1rem}.lab .total b{font-size:5rem}
+  .lab .named{flex-basis:100%;margin:0}
+}
 
 /* One pinned stage. A brace sweeps across it and turns to the next panel. */
 .panel{padding:6rem 0}
@@ -212,6 +250,19 @@ textarea::selection{background:#f5811266;color:transparent}
 .parts li span::before{content:"{";position:absolute;right:100%;margin-right:.18em;transform:translateX(.5em)}.parts li span::after{content:"}";position:absolute;margin-left:.22em;transform:translateX(-.5em)}
 .parts li:hover span::before,.parts li:hover span::after{opacity:1;transform:none}
 .parts li:hover{border-top-color:var(--orange)}
+/* A question gives a taste of its answer. The answer takes the place of the chapter's title,
+   in a cell tall enough for either, so no row ever moves. */
+.parts li button{font:inherit;color:inherit;letter-spacing:inherit;background:none;border:0;padding:0;text-align:left;text-wrap:balance;cursor:pointer}
+.parts li cite,.parts li p{grid-column:2;grid-row:2;font-style:normal;transition:opacity .25s,transform .4s var(--out)}
+.parts li p{color:#8cc6e2;font-weight:600;opacity:0;visibility:hidden;transform:translateY(.6em);transition:opacity .25s,transform .4s var(--out),visibility 0s .25s}
+.parts li p code{font-size:.92em;color:var(--cream)}.parts li button:focus-visible{outline-offset:1px}
+.parts .open cite{opacity:0;transform:translateY(-.6em)}
+.parts .open p{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.parts .open{border-top-color:var(--orange)}
+.parts>div{position:relative}.hint{color:#b9c9e6;font-size:.95rem;margin:-.3rem 0 .7rem}html:not(.js) .hint{display:none}
+@media (hover:hover){.parts li:hover cite{opacity:0;transform:translateY(-.6em)}.parts li:hover p{opacity:1;visibility:visible;transform:none;transition-delay:0s}}
+@media (max-width:860px){.chapters .parts li{padding-block:.8rem}}
+@media (min-width:1240px){.hint{position:absolute;right:0;top:0;margin:0;line-height:1.84rem}.parts .open span::before,.parts .open span::after{opacity:1;transform:none}}
 .tally{margin-top:2.6rem;font-size:1.15rem;font-weight:600}.tally{display:flex;flex-wrap:wrap;gap:.4rem 1.4rem}.tally b{font-size:3.4rem;font-weight:900;letter-spacing:-.04em;line-height:1;color:var(--orange)}
 .langs{margin-top:.8rem}
 
